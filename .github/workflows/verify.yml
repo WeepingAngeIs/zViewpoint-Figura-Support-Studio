@@ -2,6 +2,7 @@ name: Free hosted Viewpoint Studio verification
 on:
   push:
     branches: [codex/viewpoint-studio-1.21.1]
+    paths-ignore: ['docs/**', 'README.md']
 permissions:
   contents: read
 concurrency:

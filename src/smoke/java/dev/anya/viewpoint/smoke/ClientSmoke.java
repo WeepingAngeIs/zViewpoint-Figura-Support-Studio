@@ -9,6 +9,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -239,9 +240,48 @@ public final class ClientSmoke {
         waitStep("open the real settings entry point", 8, () -> PhysicalInput.key("o"));
         add("capture actual settings screen", () -> mc().screen != null && settled(15), () -> {
             require(mc().screen.getClass().getName().startsWith("dev.anya.viewpoint"), "Settings key opened the wrong screen");
+            widgetBounds();
             capture("12-settings.png", "Actual native Studio settings screen reached through a user-bindable key");
         });
+        if (integrations) {
+            waitStep("open native per-avatar parts editor", 8, () -> clickContaining("Figura: choose hidden parts"));
+            waitStep("search the current avatar through the native search box", 15, () -> {
+                require(mc().screen.getClass().getSimpleName().equals("FiguraScreen"), "Native avatar editor did not open");
+                for (var child : mc().screen.children()) if (child instanceof EditBox edit) {
+                    PhysicalInput.click(edit); PhysicalInput.text("ViewBlocker"); return;
+                }
+                throw new IllegalStateException("Avatar editor has no native search field");
+            });
+            waitStep("unhide the original blocker through the player editor", 15, () -> clickContaining("[Hidden]"));
+            waitStep("restore its local first-person hide rule through the editor", 15, () -> {
+                clickContaining("[Avatar]");
+                check("native-per-avatar-selector", "Actual native search input found the original ViewBlocker branch; XTEST button clicks toggled its local rule off and on without mutating model visibility.");
+            });
+            waitStep("capture compact per-avatar editor", 15, () -> { mc().options.guiScale().set(3); mc().resizeDisplay(); });
+            waitStep("verify compact avatar controls", 15, () -> {
+                widgetBounds(); require(originalAvatarVisibility.equals(FiguraFixture.visibility()), "Native selector changed model visibility state");
+                capture("12a-avatar-filter-compact.png", "Actual per-avatar selector at GUI scale 3 after native search and hide-rule editing");
+            });
+            waitStep("return from avatar editor", 8, () -> PhysicalInput.key("Escape"));
+            waitStep("restore settings scale", 15, () -> { mc().options.guiScale().set(2); mc().resizeDisplay(); });
+        }
+        waitStep("open native configurable cycle", 15, () -> clickContaining("Configure perspective cycle"));
+        waitStep("remove rear view through its actual cycle control", 15, () -> clickContaining("Rear third person"));
+        waitStep("capture edited F5 cycle", 15, () -> {
+            require(ClientRuntime.config().cycle.stream().noneMatch(value -> value.name().equals("REAR")), "Native cycle edit did not persist");
+            widgetBounds(); capture("12b-configured-cycle.png", "Actual cycle editor with rear third person disabled for the next player-input test");
+        });
+        waitStep("close cycle editor", 8, () -> PhysicalInput.key("Escape"));
         waitStep("close native settings", 8, () -> PhysicalInput.key("Escape"));
+        waitStep("F5 through the edited cycle", 15, () -> PhysicalInput.key("F5"));
+        waitStep("verify F5 skips the disabled view", 25, () -> {
+            require(mode().equals("FRONT"), "Native F5 did not obey the edited cycle");
+            capture("12c-custom-cycle-front.png", "Real F5 skips the disabled rear mode and enters front-facing view");
+            check("custom-f5-cycle", "The native cycle editor disabled rear view; the next real F5 input skipped it and entered front-facing view.");
+        });
+        waitStep("advance configured cycle to shoulder", 8, () -> PhysicalInput.key("F5"));
+        waitStep("verify configured shoulder transition", 20, () -> { require(mode().equals("SHOULDER"), "Edited cycle lost shoulder mode"); PhysicalInput.key("F5"); });
+        waitStep("verify edited cycle retains first person", 20, () -> require(mode().equals("FIRST_PERSON"), "Edited cycle lost first person"));
         add("prepare actual held-item and swing scenario", () -> mc().screen == null && settled(20), () -> { pose(0, 0); command("scene combat"); });
         waitStep("attack through physical mouse input", 40, () -> { PhysicalInput.focus(); PhysicalInput.mouseDown(); filteredBefore = integrations ? FiguraFixture.filteredCount() : 0; });
         add("capture actual active swing", () -> settled(2) && (integrations ? FiguraFixture.attackActive() : mc().player.swinging), () -> {
@@ -258,13 +298,46 @@ public final class ClientSmoke {
             }
             command("scene bow");
         });
-        waitStep("hold use item normally", 40, () -> { pose(0, 0); PhysicalInput.rightDown(); });
+        waitStep("select bow through actual hotbar input", 40, () -> PhysicalInput.key("2"));
+        waitStep("hold use item normally", 20, () -> {
+            require(mc().player.getMainHandItem().is(net.minecraft.world.item.Items.BOW), "Native hotbar input did not select the fixture bow");
+            pose(0, 0); PhysicalInput.rightDown();
+        });
         add("verify held bow use and aiming", () -> settled(10) && mc().player.isUsingItem(), () -> {
             require(mc().player.getUseItem().is(net.minecraft.world.item.Items.BOW), "Native use input did not draw the bow");
             check("normal-hand-use", "Physical right mouse input drew the bow normally; Studio did not replace item-use or selection handlers.");
             capture("14-normal-bow-use.png", "Normal held-bow use and aiming through actual right mouse input");
         });
         waitStep("release bow normally", 8, PhysicalInput::rightUp);
+        waitStep("open settings for native vanilla reset", 15, () -> PhysicalInput.key("o"));
+        waitStep("use compact settings layout", 15, () -> { mc().options.guiScale().set(3); mc().resizeDisplay(); });
+        waitStep("verify compact controls and page to reset", 15, () -> {
+            widgetBounds(); capture("14a-settings-compact.png", "Native settings at GUI scale 3; controls remain inside the actual viewport");
+        });
+        waitStep("page through the real settings footer", 8, () -> clickContaining("Next"));
+        waitStep("capture reset page", 15, () -> {
+            widgetBounds(); capture("14b-reset-page.png", "Native settings pagination exposes the Vanilla reset action at a compact GUI scale");
+        });
+        waitStep("activate actual Vanilla reset button", 8, () -> clickContaining("Vanilla reset"));
+        waitStep("verify native reset result", 15, () -> {
+            require(!ClientRuntime.config().enabled && !ClientRuntime.config().visibleBody && !ClientRuntime.config().figuraFiltering,
+                    "Vanilla reset did not turn off Studio camera/body/filter controls");
+            require(mode().equals("FIRST_PERSON"), "Vanilla reset did not return to first person");
+            expectPolicy(); capture("14c-vanilla-reset.png", "Actual Vanilla reset disables local camera/body/filter controls; existing connection policy remains correctly scoped");
+        });
+        waitStep("close reset settings", 8, () -> PhysicalInput.key("Escape"));
+        waitStep("vanilla F5 to rear", 15, () -> PhysicalInput.key("F5"));
+        waitStep("verify vanilla rear and retained cap", 25, () -> {
+            require(mode().equals("REAR"), "Reset did not restore ordinary rear perspective");
+            require(distance() <= ClientRuntime.effectiveCap() + .15, "Reset escaped the active cooperative server maximum");
+            PhysicalInput.key("F5");
+        });
+        waitStep("verify vanilla front", 25, () -> { require(mode().equals("FRONT"), "Reset did not restore ordinary front perspective"); PhysicalInput.key("F5"); });
+        waitStep("verify vanilla three-view wrap", 25, () -> {
+            require(mode().equals("FIRST_PERSON"), "Reset kept an extra shoulder slot in the ordinary F5 cycle");
+            check("native-vanilla-reset-and-compact-ui", "Actual paginated settings button disabled Studio controls; native F5 then cycled first/rear/front/first. All visible compact controls stayed inside the viewport; server maximum remained independent.");
+            capture("14d-vanilla-cycle-restored.png", "Real first-person view after the restored vanilla three-view F5 cycle");
+        });
         waitStep("leave through the actual pause menu", 20, () -> { disconnectExpected = true; PhysicalInput.key("Escape"); });
         add("click the native disconnect control", () -> mc().screen != null && settled(10), () -> clickContaining("Disconnect"));
         add("verify connection policy clears on leaving", () -> mc().player == null && mc().screen instanceof TitleScreen && settled(25), () -> {
@@ -317,6 +390,14 @@ public final class ClientSmoke {
         }
         throw new IllegalStateException("Native screen has no clickable control containing " + text);
     }
+    private static void widgetBounds() {
+        require(mc().screen != null, "No native screen to inspect");
+        for (var child : mc().screen.children()) if (child instanceof AbstractWidget widget && widget.visible) {
+            require(widget.getX() >= 0 && widget.getY() >= 0 && widget.getX() + widget.getWidth() <= mc().screen.width
+                    && widget.getY() + widget.getHeight() <= mc().screen.height,
+                    "Native control is outside the viewport: " + widget.getMessage().getString());
+        }
+    }
     private static void capture(String name, String scope) {
         if (captureName != null) throw new IllegalStateException("Previous capture is still pending");
         captureName = name; captureScope = scope; captureAfter = frames + 3;
@@ -324,6 +405,7 @@ public final class ClientSmoke {
     private static Map<String, Object> state() {
         Map<String, Object> state = new LinkedHashMap<>();
         state.put("mode", mode()); state.put("requestedDistance", ClientRuntime.config().requestedDistance);
+        state.put("configuredCycle", ClientRuntime.config().cycle.stream().map(Enum::name).toList());
         state.put("effectiveCap", ClientRuntime.effectiveCap());
         state.put("serverCap", ClientRuntime.serverCap().isPresent() ? ClientRuntime.serverCap().getAsDouble() : null);
         state.put("diagnostics", String.valueOf(ClientRuntime.diagnostics()));

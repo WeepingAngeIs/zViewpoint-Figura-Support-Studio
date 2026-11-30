@@ -69,7 +69,7 @@ dependencies {
     // only on the hosted runner. They are never bundled into Studio.
     if (!withoutStudio) smokeRuntimeOnly files(tasks.named('jar'))
     if (integrationFixture) {
-        smokeRuntimeOnly fileTree(dir: 'build/integration-mods') {
+        smokeRuntimeOnly fileTree('build/integration-mods') {
             include '*.jar'
             // The actual pack filters Figura from dedicated-server construction.
             // Its exact 0.1.6 entry point references client classes unconditionally.
