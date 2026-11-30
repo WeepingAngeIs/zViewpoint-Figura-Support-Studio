@@ -105,7 +105,7 @@ def run_scenario(name, integrations, expected_hash):
                 time.sleep(1)
             with (target / 'client-launch.log').open('w') as client_log:
                 client = subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 1600x1000x24',
-                                           'gradle', '--no-daemon', 'runSmokeClient', *args],
+                                           'gradle', '--no-daemon', 'runSmokeClient', '-PstudioClient=true', *args],
                                           cwd=ROOT, stdout=client_log, stderr=subprocess.STDOUT, start_new_session=True)
                 code = client.wait(timeout=900)
                 if code:

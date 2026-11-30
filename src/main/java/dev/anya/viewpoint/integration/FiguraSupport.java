@@ -51,6 +51,7 @@ public final class FiguraSupport {
     private static final Set<String> LOCAL_RENDER_MODES = Set.of("RENDER", "OTHER", "FIRST_PERSON");
     private static final Set<String> BODY_FILTERS = Set.of("MODEL", "LEFT_ARM", "RIGHT_ARM");
     private static final Set<String> BODY_PASS_HIDDEN_TYPES = Set.of("Head", "LeftArm", "RightArm");
+    private static final Set<String> HEAD_TYPE = Set.of("Head");
     private static final Map<String, Profile> PROFILES = new LinkedHashMap<>();
     private static BooleanSupplier enabled = () -> false;
     private static BooleanSupplier extraBodyPass = () -> false;
@@ -280,12 +281,13 @@ public final class FiguraSupport {
     }
 
     private static boolean matches(Object part, Profile profile) throws IllegalAccessException {
-        Object cursor = part;
-        int depth = 0;
-        while (cursor != null && depth++ < MAX_DEPTH) {
-            if (profile.hideHead && "Head".equals(String.valueOf(api.parentType.get(cursor)))) return true;
-            if (profile.hiddenPaths.contains(path(cursor))) return true;
-            cursor = api.parent.get(cursor);
+        if (profile.hideHead && hasAncestorType(part, HEAD_TYPE)) return true;
+        // Default head-only filtering never constructs paths or scans siblings.
+        if (profile.hiddenPaths.isEmpty()) return false;
+        // Recalculate once per draw so Lua hierarchy edits take effect immediately.
+        String current = path(part);
+        for (String selected : profile.hiddenPaths) {
+            if (current.equals(selected) || current.startsWith(selected + "/")) return true;
         }
         return false;
     }

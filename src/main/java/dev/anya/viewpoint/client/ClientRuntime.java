@@ -35,6 +35,7 @@ public final class ClientRuntime {
     private static String configWarning = "";
     private static long lastZoomChange;
     private static boolean dirty;
+    private static boolean configWritable = true;
     private static Diagnostics diagnostics = new Diagnostics(CameraMode.FIRST_PERSON, 4, 0, 1, 1, "");
     public record Diagnostics(CameraMode mode, double desiredDistance, double actualDistance,
                               double collisionFraction, int shoulderSign, String fallback) { }
@@ -54,6 +55,7 @@ public final class ClientRuntime {
     public static void reload() {
         Path path = configPath();
         configWarning = "";
+        configWritable = true;
         if (Files.exists(path)) {
             try (var reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
                 ClientConfig parsed = GSON.fromJson(reader, ClientConfig.class);
@@ -62,7 +64,8 @@ public final class ClientRuntime {
             } catch (IOException | RuntimeException ex) {
                 // Preserve the malformed file for recovery; no destructive automatic overwrite.
                 config = ClientConfig.vanilla();
-                configWarning = "Settings could not be read. Vanilla fallback is active; the original file was kept.";
+                configWritable = false;
+                configWarning = "Unreadable settings preserved. Changes are session-only; Vanilla reset makes a backup.";
                 ViewpointStudio.LOG.warn("Could not read Studio settings; using vanilla fallback", ex);
             }
         } else { config = new ClientConfig(); config.normalize(); }
@@ -70,6 +73,7 @@ public final class ClientRuntime {
     }
     public static void save() {
         config.normalize();
+        if (!configWritable) { dirty = false; return; }
         Path path = configPath();
         try {
             Files.createDirectories(path.getParent());
@@ -79,6 +83,7 @@ public final class ClientRuntime {
             catch (java.nio.file.AtomicMoveNotSupportedException ex) { Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING); }
             configWarning = ""; dirty = false;
         } catch (IOException ex) {
+            dirty = false; // Do not retry and log twenty times per second; the next explicit save may retry.
             configWarning = "Could not save settings. Changes apply for this session.";
             ViewpointStudio.LOG.warn("Could not save Studio settings", ex);
         }
@@ -109,6 +114,16 @@ public final class ClientRuntime {
         };
     }
     public static void vanillaReset() {
+        if (!configWritable) {
+            try {
+                Path source = configPath();
+                Path backup = source.resolveSibling(source.getFileName() + ".invalid-" + System.currentTimeMillis() + ".bak");
+                Files.copy(source, backup);
+                configWritable = true;
+            } catch (IOException ex) {
+                ViewpointStudio.LOG.warn("Could not preserve invalid Studio settings; reset remains session-only", ex);
+            }
+        }
         config = ClientConfig.vanilla(); mode = CameraMode.FIRST_PERSON;
         Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
         CameraController.reset(); save();

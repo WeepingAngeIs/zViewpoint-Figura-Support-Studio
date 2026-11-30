@@ -182,7 +182,7 @@ public final class ClientSmoke {
             require(angleDifference(beforeYaw, mc().player.getYRot()) < .01 && Math.abs(beforePitch - mc().player.getXRot()) < .01, "Shoulder swap rotated the player");
             unchangedTarget(); collisionSafe(); beforeZoom = ClientRuntime.config().requestedDistance;
             check("four-view-cycle-and-shoulder-swap", "Actual F5 inputs reached first, rear, front and shoulder modes; H moved the shoulder across the player without changing player yaw/pitch or native target. Default shoulder crosshair convergence may rotate the rendered camera toward that same target.");
-            capture("05-shoulder-other.png", "Opposite shoulder after real key input; camera direction and target remain unchanged");
+            capture("05-shoulder-other.png", "Opposite shoulder after real key input; player direction and native target remain unchanged, with configurable camera convergence");
         });
         waitStep("hold the native near-zoom key", 8, () -> PhysicalInput.down("j"));
         waitStep("release the native near-zoom key", 50, () -> PhysicalInput.up("j"));

@@ -13,6 +13,7 @@ repositories {
 }
 def productionJarFile = tasks.named('jar', Jar).flatMap { it.archiveFile }
 def integrationFixture = providers.gradleProperty('studioIntegrations').getOrElse('false').toBoolean()
+def clientFixture = providers.gradleProperty('studioClient').getOrElse('false').toBoolean()
 def withoutStudio = providers.gradleProperty('withoutStudio').getOrElse('false').toBoolean()
 def scenario = providers.gradleProperty('studioScenario').getOrElse('baseline')
 
@@ -67,7 +68,14 @@ dependencies {
     // Optional integrations are exact, hash-checked original downloads prepared
     // only on the hosted runner. They are never bundled into Studio.
     if (!withoutStudio) smokeRuntimeOnly files(tasks.named('jar'))
-    if (integrationFixture) smokeRuntimeOnly fileTree(dir: 'build/integration-mods', include: '*.jar')
+    if (integrationFixture) {
+        smokeRuntimeOnly fileTree(dir: 'build/integration-mods') {
+            include '*.jar'
+            // The actual pack filters Figura from dedicated-server construction.
+            // Its exact 0.1.6 entry point references client classes unconditionally.
+            if (!clientFixture) exclude 'figura*.jar'
+        }
+    }
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
