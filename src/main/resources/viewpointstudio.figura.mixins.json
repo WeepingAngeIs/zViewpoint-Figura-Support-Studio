@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.anya.viewpoint.mixin.figura",
+  "plugin": "dev.anya.viewpoint.integration.FiguraMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["FiguraModelFilterMixin"],
+  "injectors": {"defaultRequire": 1}
+}

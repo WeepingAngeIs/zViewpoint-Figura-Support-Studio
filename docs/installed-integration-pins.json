@@ -1,0 +1,528 @@
+{
+  "scope": "Supplied Unyielding 1.0.15 manifest + November 28 client log; public bytes static audit; not current live inventory",
+  "integrations": [
+    {
+      "project_id": 419699,
+      "file_id": 8492726,
+      "sha256": "9cc92f2c09533fc5482c60f993bd891c655a0e32b637037cdcb7c2b23adedeeb",
+      "sha1": "008656a0702801174b8ec245ed7aad1921d6e9f1",
+      "bytes": 584734,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-419699/8492726/fixture-419699-8492726.jar",
+      "mod_id": "architectury",
+      "version": "13.0.11",
+      "installed_filename_in_supplied_log": "architectury-13.0.11-neoforge.jar",
+      "declared_dependencies": [
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.0.110-beta,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        }
+      ]
+    },
+    {
+      "project_id": 639842,
+      "file_id": 8430183,
+      "sha256": "0446e9faa98b764ba010ac31e337d14ac96bbb2fbfeff9b599e1efd510dfde5a",
+      "sha1": "bacbc8c86671663e9998b141c5732250c1f4d4fb",
+      "bytes": 1045389,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-639842/8430183/fixture-639842-8430183.jar",
+      "mod_id": "bettercombat",
+      "version": "2.4.0+1.21.1",
+      "installed_filename_in_supplied_log": "bettercombat-neoforge-2.4.0+1.21.1.jar",
+      "declared_dependencies": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.0,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "playeranimator",
+          "type": "required",
+          "versionRange": "[1,)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        },
+        {
+          "modId": "cloth_config",
+          "type": "required",
+          "versionRange": "[15.0.0,)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ]
+    },
+    {
+      "project_id": 1799854,
+      "file_id": 9585462,
+      "sha256": "25dda3c165e56e8e278e3451119eda7d2b1de7207815a79deb5134b79894c44c",
+      "sha1": "29c8c0a097118e60ba632f757132d9943bda0202",
+      "bytes": 65179,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-1799854/9585462/fixture-1799854-9585462.jar",
+      "mod_id": "chatfaces",
+      "version": "1.1.4",
+      "installed_filename_in_supplied_log": "Chat-Faces-1.1.4.jar",
+      "declared_dependencies": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.1.22,21.2)",
+          "ordering": "NONE",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.1]",
+          "ordering": "NONE",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "figura",
+          "type": "required",
+          "versionRange": "[0.1.6+1.21.1]",
+          "ordering": "AFTER",
+          "side": "CLIENT"
+        }
+      ]
+    },
+    {
+      "project_id": 931925,
+      "file_id": 8462029,
+      "sha256": "d0b0a80a241078f917afb96e53821d7c70c38faebaca9adee0c86a9a8cb482c1",
+      "sha1": "50454011525e2862678b15d94484fd32a5a54dfb",
+      "bytes": 527889,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-931925/8462029/fixture-931925-8462029.jar",
+      "mod_id": "chloride",
+      "version": "1.8.1",
+      "installed_filename_in_supplied_log": "chloride-NEOFORGE-mc1.21.1-v1.8.1.jar",
+      "declared_dependencies": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.1.170,)",
+          "ordering": "NONE",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.1,1.21.2)",
+          "ordering": "NONE",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "sodium",
+          "type": "required",
+          "versionRange": "[0.8.12,)",
+          "ordering": "AFTER",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "smoothskies",
+          "type": "incompatible",
+          "reason": "Chloride ships every Smooth Skies feature natively.",
+          "versionRange": "[0,)",
+          "ordering": "NONE",
+          "side": "CLIENT"
+        }
+      ]
+    },
+    {
+      "project_id": 348521,
+      "file_id": 5729127,
+      "sha256": "65e722e0d98431a07c45f8bdd8d529a217cc8c175fde1740248bd5c1b4f3c0d4",
+      "sha1": "c3e5733ba4503b102589a026000fd5ce0212f6f2",
+      "bytes": 1163890,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-348521/5729127/fixture-348521-5729127.jar",
+      "mod_id": "cloth_config",
+      "version": "15.0.140",
+      "installed_filename_in_supplied_log": "cloth-config-15.0.140-neoforge.jar",
+      "declared_dependencies": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.0.110-beta,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        }
+      ]
+    },
+    {
+      "project_id": 1590666,
+      "file_id": 8931627,
+      "sha256": "8c8be26ca828c1c3afb4364c7ae27c87157f41ff93d91504952408ed7b4d6500",
+      "sha1": "20690962dc23826fcbb488db440c1b730768a587",
+      "bytes": 6586041,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-1590666/8931627/fixture-1590666-8931627.jar",
+      "mod_id": "controlflex",
+      "version": "0.8.8.2",
+      "installed_filename_in_supplied_log": "controlflex-0.8.8.2-mc1.21.1-neoforge.jar",
+      "declared_dependencies": [
+        {
+          "versionRange": "[21.1,)",
+          "side": "CLIENT",
+          "ordering": "NONE",
+          "mandatory": true,
+          "modId": "neoforge"
+        },
+        {
+          "versionRange": "[1.21.1,1.21.2)",
+          "side": "CLIENT",
+          "ordering": "NONE",
+          "mandatory": true,
+          "modId": "minecraft"
+        }
+      ]
+    },
+    {
+      "project_id": 663658,
+      "file_id": 6189476,
+      "sha256": "e56395ebb26318c11f3a9474bba14518f17f4f2028683eb0aa9cdc7dacf124e2",
+      "sha1": "6a3cc7dc17fb701087a9705b06d75d9bb5f09065",
+      "bytes": 465787,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-663658/6189476/fixture-663658-6189476.jar",
+      "mod_id": "do_a_barrel_roll",
+      "version": "3.7.3",
+      "installed_filename_in_supplied_log": "do_a_barrel_roll-neoforge-3.7.3+1.21.jar",
+      "declared_dependencies": [
+        {
+          "modId": "minecraft",
+          "mandatory": true,
+          "versionRange": "[1.21, 1.21.1]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "fabric_api",
+          "mandatory": true,
+          "ordering": "NONE",
+          "side": "BOTH",
+          "reason": "This is Forgified Fabric API",
+          "referralUrl": "https://modrinth.com/mod/forgified-fabric-api"
+        }
+      ]
+    },
+    {
+      "project_id": 901503,
+      "file_id": 8283217,
+      "sha256": "f379147b52953e8013c27ee5b9d1552618b649f80a0cbe974ed0c6e8de89515c",
+      "sha1": "8405ee52683307711961db8623201240f240f82e",
+      "bytes": 2253181,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-901503/8283217/fixture-901503-8283217.jar",
+      "mod_id": "figura",
+      "version": "0.1.6+1.21.1",
+      "installed_filename_in_supplied_log": "figura-0.1.6+1.21.1-neoforge-mc.jar",
+      "declared_dependencies": [
+        {
+          "modId": "neoforge",
+          "mandatory": true,
+          "versionRange": "[21.0,)",
+          "ordering": "NONE",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "minecraft",
+          "mandatory": true,
+          "versionRange": "[1.21.1,)",
+          "ordering": "NONE",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "figurav5addon",
+          "type": "incompatible",
+          "reason": "This addon's features are already included in this Figura version!"
+        }
+      ]
+    },
+    {
+      "project_id": 1630988,
+      "file_id": 8589006,
+      "sha256": "863146bfcf8870a73caa824a1c33fe60f72b1400fe5c83ccd73c3af4793efb97",
+      "sha1": "c5fc90d19ec4a37c151176bce09e64615a93b720",
+      "bytes": 391590,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-1630988/8589006/fixture-1630988-8589006.jar",
+      "mod_id": "figura_bettercombatpal_compat",
+      "version": "1.0.0",
+      "installed_filename_in_supplied_log": "figura_bettercombatpal_compat-1.0.0.jar",
+      "declared_dependencies": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.1,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.1]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "figura",
+          "type": "required",
+          "versionRange": "[0.1.6,)",
+          "ordering": "AFTER",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "playeranimator",
+          "type": "required",
+          "versionRange": "[2.0.4,)",
+          "ordering": "AFTER",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "bettercombat",
+          "type": "optional",
+          "versionRange": "[2.4.0,)",
+          "ordering": "AFTER",
+          "side": "CLIENT"
+        }
+      ]
+    },
+    {
+      "project_id": 561885,
+      "file_id": 6290230,
+      "sha256": "83f1701f7802d4355e57f73c2751b29e4b760a4e2a18427504bbd9ce7090a0c1",
+      "sha1": "328da50972fa693b8e6f337d4a9560d4a6170ac3",
+      "bytes": 43798,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-561885/6290230/fixture-561885-6290230.jar",
+      "mod_id": "justzoom",
+      "version": "2.1.0",
+      "installed_filename_in_supplied_log": "justzoom_neoforge_2.1.0_MC_1.21.1.jar",
+      "declared_dependencies": [
+        {
+          "modId": "konkrete",
+          "type": "required",
+          "ordering": "NONE",
+          "versionRange": "[1.9.0,)",
+          "side": "BOTH"
+        },
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.1.47,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.1,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        }
+      ]
+    },
+    {
+      "project_id": 433760,
+      "file_id": 8274908,
+      "sha256": "a8705202193813de291195ad6bbd03101c4ddc1ab2878aadb018ab92f903999f",
+      "sha1": "b509863deaa27890f8db600f612966a07490a6cd",
+      "bytes": 1939625,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-433760/8274908/fixture-433760-8274908.jar",
+      "mod_id": "notenoughanimations",
+      "version": "1.12.4",
+      "installed_filename_in_supplied_log": "notenoughanimations-neoforge-1.12.4-mc1.21.1.jar",
+      "declared_dependencies": [
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.1]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[20.2,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        }
+      ]
+    },
+    {
+      "project_id": 658587,
+      "file_id": 7389814,
+      "sha256": "dbe5de45f5cd60c0e5e47af14e6d564534a98456e973cf670cb881f6938eee92",
+      "sha1": "05be8ddcc78532b9a5520c718edc6c971cd0057c",
+      "bytes": 203149,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-658587/7389814/fixture-658587-7389814.jar",
+      "mod_id": "playeranimator",
+      "version": "2.0.4+1.21.1",
+      "installed_filename_in_supplied_log": "player-animation-lib-forge-2.0.4+1.21.1.jar",
+      "declared_dependencies": [
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "mandatory": true,
+          "versionRange": "[1.21,1.21.2)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        }
+      ]
+    },
+    {
+      "project_id": 243190,
+      "file_id": 9013811,
+      "sha256": "c5be270deba5168999fda26d71d28393dd1421397dd2708ad222f6d4e5f501c7",
+      "sha1": "b889e1671b02f262fc4520a46b8140c3b1371585",
+      "bytes": 423716,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-243190/9013811/fixture-243190-9013811.jar",
+      "mod_id": "shouldersurfing",
+      "version": "1.21.1-5.2.0",
+      "installed_filename_in_supplied_log": "ShoulderSurfing-NeoForge-1.21.1-5.2.0.jar",
+      "declared_dependencies": [
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21,)",
+          "ordering": "NONE",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.0.143,)",
+          "ordering": "NONE",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "betterthirdperson",
+          "type": "incompatible",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "camerautils",
+          "type": "incompatible",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "nimble",
+          "type": "incompatible",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "valkyrienskies",
+          "type": "incompatible",
+          "side": "CLIENT",
+          "versionRange": "(,2.4.11]"
+        },
+        {
+          "modId": "customcameraview",
+          "type": "incompatible",
+          "side": "CLIENT"
+        }
+      ]
+    },
+    {
+      "project_id": 1531224,
+      "file_id": 8827465,
+      "sha256": "191c24507424a0e45715001c2e0b4a8e996b37351aafe235b6583432273b13e3",
+      "sha1": "ee5ed520da18205a67a7569da2b3878d17fbd6e5",
+      "bytes": 107299,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-1531224/8827465/fixture-1531224-8827465.jar",
+      "mod_id": "ssrcamerafixes",
+      "version": "2.1.1",
+      "installed_filename_in_supplied_log": "ssrcamerafixes-neoforge-1.21.1-2.1.1.jar",
+      "declared_dependencies": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.1,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.1,1.22)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "shouldersurfing",
+          "type": "required",
+          "versionRange": "[1.21.1-4.22.0,)",
+          "ordering": "AFTER",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "epicfight",
+          "type": "optional",
+          "versionRange": "[0,)",
+          "ordering": "AFTER",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "betterlockon",
+          "type": "optional",
+          "versionRange": "[0,)",
+          "ordering": "AFTER",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "irons_spellbooks",
+          "type": "optional",
+          "versionRange": "[0,)",
+          "ordering": "AFTER",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "bettercombat",
+          "type": "optional",
+          "versionRange": "[0,)",
+          "ordering": "AFTER",
+          "side": "CLIENT"
+        }
+      ]
+    },
+    {
+      "project_id": 927564,
+      "file_id": 7983502,
+      "sha256": "c33b99e8976dfeb0aeb1afcc2ad8e65c7310532ae5ccc38c75317d672dc95e6f",
+      "sha1": "cbd353ee0e2a35d122a758b9cbb26b2f54145f3f",
+      "bytes": 99445,
+      "download_url": "https://cursemaven.com/curse/maven/fixture-927564/7983502/fixture-927564-7983502.jar",
+      "mod_id": "zume",
+      "version": "1.2.2",
+      "installed_filename_in_supplied_log": "zume-1.2.2.jar",
+      "declared_dependencies": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[20.4.195,)",
+          "ordering": "NONE",
+          "side": "CLIENT"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.20.4,)",
+          "ordering": "NONE",
+          "side": "CLIENT"
+        }
+      ]
+    }
+  ]
+}

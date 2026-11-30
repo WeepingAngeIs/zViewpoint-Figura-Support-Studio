@@ -1,0 +1,86 @@
+[
+  {
+    "project_id": 348521,
+    "file_id": 5729127,
+    "mods": [
+      {
+        "id": "cloth_config",
+        "version": "15.0.140",
+        "declared_version": "15.0.140"
+      }
+    ],
+    "sha256": "65e722e0d98431a07c45f8bdd8d529a217cc8c175fde1740248bd5c1b4f3c0d4",
+    "bytes": 1163890,
+    "download_url": "https://cursemaven.com/curse/maven/fixture-348521/5729127/fixture-348521-5729127.jar"
+  },
+  {
+    "project_id": 419699,
+    "file_id": 8492726,
+    "mods": [
+      {
+        "id": "architectury",
+        "version": "13.0.11",
+        "declared_version": "13.0.11"
+      }
+    ],
+    "sha256": "9cc92f2c09533fc5482c60f993bd891c655a0e32b637037cdcb7c2b23adedeeb",
+    "bytes": 584734,
+    "download_url": "https://cursemaven.com/curse/maven/fixture-419699/8492726/fixture-419699-8492726.jar"
+  },
+  {
+    "project_id": 639842,
+    "file_id": 8430183,
+    "mods": [
+      {
+        "id": "bettercombat",
+        "version": "2.4.0+1.21.1",
+        "declared_version": "2.4.0+1.21.1"
+      }
+    ],
+    "sha256": "0446e9faa98b764ba010ac31e337d14ac96bbb2fbfeff9b599e1efd510dfde5a",
+    "bytes": 1045389,
+    "download_url": "https://cursemaven.com/curse/maven/fixture-639842/8430183/fixture-639842-8430183.jar"
+  },
+  {
+    "project_id": 658587,
+    "file_id": 7389814,
+    "mods": [
+      {
+        "id": "playeranimator",
+        "version": "2.0.4+1.21.1",
+        "declared_version": "2.0.4+1.21.1"
+      }
+    ],
+    "sha256": "dbe5de45f5cd60c0e5e47af14e6d564534a98456e973cf670cb881f6938eee92",
+    "bytes": 203149,
+    "download_url": "https://cursemaven.com/curse/maven/fixture-658587/7389814/fixture-658587-7389814.jar"
+  },
+  {
+    "project_id": 901503,
+    "file_id": 8283217,
+    "mods": [
+      {
+        "id": "figura",
+        "version": "0.1.6+1.21.1",
+        "declared_version": "0.1.6+1.21.1"
+      }
+    ],
+    "sha256": "f379147b52953e8013c27ee5b9d1552618b649f80a0cbe974ed0c6e8de89515c",
+    "bytes": 2253181,
+    "download_url": "https://cursemaven.com/curse/maven/fixture-901503/8283217/fixture-901503-8283217.jar"
+  },
+  {
+    "project_id": 1630988,
+    "file_id": 8589006,
+    "mods": [
+      {
+        "id": "figura_bettercombatpal_compat",
+        "version": "1.0.0",
+        "declared_version": "1.0.0"
+      }
+    ],
+    "sha256": "863146bfcf8870a73caa824a1c33fe60f72b1400fe5c83ccd73c3af4793efb97",
+    "bytes": 391590,
+    "download_url": "https://cursemaven.com/curse/maven/fixture-1630988/8589006/fixture-1630988-8589006.jar"
+  }
+]

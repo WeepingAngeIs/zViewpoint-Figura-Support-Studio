@@ -1,0 +1,99 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+group = 'dev.anya.viewpoint'
+version = mod_version
+base { archivesName = 'Viewpoint-Figura-Support-Studio-1.21.1-neoforge' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+repositories {
+    mavenCentral()
+    maven { url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+}
+def productionJarFile = tasks.named('jar', Jar).flatMap { it.archiveFile }
+def integrationFixture = providers.gradleProperty('studioIntegrations').getOrElse('false').toBoolean()
+def withoutStudio = providers.gradleProperty('withoutStudio').getOrElse('false').toBoolean()
+def scenario = providers.gradleProperty('studioScenario').getOrElse('baseline')
+
+sourceSets {
+    smoke {
+        // The separate fixture can compile against main, but the runtime must load
+        // the packaged artifact. Main output directories are deliberately absent.
+        compileClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    smokeImplementation.extendsFrom implementation
+    smokeRuntimeOnly.extendsFrom runtimeOnly
+}
+neoForge {
+    version = neo_version
+    addModdingDependenciesTo sourceSets.smoke
+    addModdingDependenciesTo sourceSets.test
+    mods {
+        viewpointstudio { sourceSet sourceSets.main }
+        viewpointstudio_smoke { sourceSet sourceSets.smoke }
+    }
+    runs {
+        smokeServer {
+            server()
+            sourceSet = sourceSets.smoke
+            loadedMods = [mods.viewpointstudio_smoke]
+            gameDirectory = file('run-ci-server')
+            programArgument '--nogui'
+            systemProperty 'viewpointstudio.smoke', 'true'
+            systemProperty 'viewpointstudio.smoke.scenario', scenario
+            systemProperty 'viewpointstudio.smoke.withoutStudio', Boolean.toString(withoutStudio)
+            systemProperty 'viewpointstudio.smoke.integrations', Boolean.toString(integrationFixture)
+            systemProperties.put('viewpointstudio.smoke.expectedJar', productionJarFile.map { it.asFile.absolutePath })
+            jvmArgument '-Xmx2G'
+        }
+        smokeClient {
+            client()
+            sourceSet = sourceSets.smoke
+            loadedMods = [mods.viewpointstudio_smoke]
+            gameDirectory = file('run-ci-client')
+            programArguments.addAll '--username', 'ViewpointProbe', '--width', '1280', '--height', '800'
+            systemProperty 'viewpointstudio.smoke', 'true'
+            systemProperty 'viewpointstudio.smoke.scenario', scenario
+            systemProperty 'viewpointstudio.smoke.integrations', Boolean.toString(integrationFixture)
+            systemProperties.put('viewpointstudio.smoke.expectedJar', productionJarFile.map { it.asFile.absolutePath })
+            jvmArgument '-Xmx3G'
+        }
+    }
+}
+dependencies {
+    // Optional integrations are exact, hash-checked original downloads prepared
+    // only on the hosted runner. They are never bundled into Studio.
+    if (!withoutStudio) smokeRuntimeOnly files(tasks.named('jar'))
+    if (integrationFixture) smokeRuntimeOnly fileTree(dir: 'build/integration-mods', include: '*.jar')
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21 }
+tasks.withType(Test).configureEach { useJUnitPlatform(); testLogging { events 'passed', 'failed', 'skipped' } }
+tasks.withType(Jar).configureEach { preserveFileTimestamps = false; reproducibleFileOrder = true }
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand version: project.version, mod_version: project.version
+    }
+}
+jar {
+    from('LICENSE')
+    manifest { attributes('Implementation-Version': project.version, 'Implementation-Title': 'Viewpoint Figura Support Studio') }
+}
+tasks.register('checkPackagedRuntime') {
+    dependsOn tasks.named('jar'), tasks.named('smokeClasses')
+    doLast {
+        def mainOutputs = sourceSets.main.output.files.collect { it.canonicalFile }.toSet()
+        def smokeRuntime = sourceSets.smoke.runtimeClasspath.files.collect { it.canonicalFile }.toSet()
+        def leaks = smokeRuntime.intersect(mainOutputs)
+        if (!leaks.isEmpty()) throw new GradleException("Production output leaked into fixture runtime: ${leaks}")
+        if (!withoutStudio && !smokeRuntime.contains(productionJarFile.get().asFile.canonicalFile))
+            throw new GradleException('Packaged Studio artifact absent from fixture runtime')
+        logger.lifecycle('PACKAGED_RUNTIME_INPUTS_PASS: production output directories absent')
+    }
+}

@@ -1,0 +1,49 @@
+name: Free hosted Viewpoint Studio verification
+on:
+  push:
+    branches: [codex/viewpoint-studio-1.21.1]
+permissions:
+  contents: read
+concurrency:
+  group: viewpoint-studio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+          cache-read-only: false
+      - name: Compile, policy tests and packaged production JAR
+        id: build
+        run: gradle --no-daemon build smokeClasses checkPackagedRuntime
+      - name: Hosted X11 and software rendering
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth xdotool libgl1-mesa-dri libglx-mesa0
+      - name: Exact installed integration fixture
+        run: python3 scripts/prepare_integrations.py
+      - name: Actual packaged client and dedicated server scenarios
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: python3 scripts/hosted_verify.py
+      - name: Consolidate original framebuffer captures and provenance
+        if: always()
+        run: python3 scripts/collect_evidence.py
+      - name: One named evidence artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Viewpoint-Studio-evidence-${{ github.run_id }}-${{ github.sha }}
+          path: build/evidence/
+          if-no-files-found: error
+          retention-days: 30

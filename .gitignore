@@ -1,0 +1,9 @@
+.gradle/
+build/
+run*/
+evidence/
+ci/integrations/
+*.log
+*.class
+.idea/
+__pycache__/

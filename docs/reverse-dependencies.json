@@ -1,0 +1,145 @@
+{
+  "scope": "Exact391 entries in supplied Unyielding1.0.15 manifest; static public JAR metadata including jarjar; not running client inventory",
+  "verified_artifacts": 390,
+  "unavailable_artifacts": [
+    {
+      "project_id": 1766517,
+      "file_id": 9807756,
+      "error": "HTTPError: HTTP Error 403: Forbidden"
+    }
+  ],
+  "camera_and_avatar_edges": [
+    {
+      "owner": "shouldersurfing",
+      "target": "betterthirdperson",
+      "type": "incompatible",
+      "version_range": "*",
+      "side": "CLIENT",
+      "project_id": 243190,
+      "file_id": 9013811,
+      "container": "shouldersurfing.jar",
+      "sha256": "c5be270deba5168999fda26d71d28393dd1421397dd2708ad222f6d4e5f501c7"
+    },
+    {
+      "owner": "emotecraft",
+      "target": "playeranimator",
+      "type": "required",
+      "version_range": "[2.0.0,)",
+      "side": "BOTH",
+      "project_id": 403422,
+      "file_id": 6941989,
+      "container": "cf-403422-6941989.jar",
+      "sha256": "8cff63e900acd55bb39d41978cc2a70a974e326e2038c30ff20ccfde4c953a43"
+    },
+    {
+      "owner": "bettercombat",
+      "target": "playeranimator",
+      "type": "required",
+      "version_range": "[1,)",
+      "side": "BOTH",
+      "project_id": 639842,
+      "file_id": 8430183,
+      "container": "bettercombat.jar",
+      "sha256": "0446e9faa98b764ba010ac31e337d14ac96bbb2fbfeff9b599e1efd510dfde5a"
+    },
+    {
+      "owner": "spell_engine",
+      "target": "playeranimator",
+      "type": "required",
+      "version_range": "[1.9.0,)",
+      "side": "BOTH",
+      "project_id": 807653,
+      "file_id": 8874605,
+      "container": "cf-807653-8874605.jar",
+      "sha256": "f4880f5ff445b139db3a74127fc74f341a88ae522844c64e9840032ad84e7cdd"
+    },
+    {
+      "owner": "entity_player_compat",
+      "target": "playeranimator",
+      "type": "required",
+      "version_range": "[2,)",
+      "side": "CLIENT",
+      "project_id": 1497436,
+      "file_id": 9034368,
+      "container": "cf-1497436-9034368.jar",
+      "sha256": "24d4e37f09d081367e3ea57cf9702fd8f83fab68675e4bde972599b9a81da09e"
+    },
+    {
+      "owner": "ssrcamerafixes",
+      "target": "shouldersurfing",
+      "type": "required",
+      "version_range": "[1.21.1-4.22.0,)",
+      "side": "CLIENT",
+      "project_id": 1531224,
+      "file_id": 8827465,
+      "container": "ssrcamerafixes.jar",
+      "sha256": "191c24507424a0e45715001c2e0b4a8e996b37351aafe235b6583432273b13e3"
+    },
+    {
+      "owner": "ssrcamerafixes",
+      "target": "bettercombat",
+      "type": "optional",
+      "version_range": "[0,)",
+      "side": "CLIENT",
+      "project_id": 1531224,
+      "file_id": 8827465,
+      "container": "ssrcamerafixes.jar",
+      "sha256": "191c24507424a0e45715001c2e0b4a8e996b37351aafe235b6583432273b13e3"
+    },
+    {
+      "owner": "emf_compat_not_enough_animations",
+      "target": "notenoughanimations",
+      "type": "required",
+      "version_range": "[1.8,)",
+      "side": "CLIENT",
+      "project_id": 1605181,
+      "file_id": 8540272,
+      "container": "cf-1605181-8540272.jar",
+      "sha256": "6200e37888f313ce7e5c2857616fe2629eb222f01e4ff5c721d0806157153a6c"
+    },
+    {
+      "owner": "figura_bettercombatpal_compat",
+      "target": "figura",
+      "type": "required",
+      "version_range": "[0.1.6,)",
+      "side": "CLIENT",
+      "project_id": 1630988,
+      "file_id": 8589006,
+      "container": "figura_bettercombatpal_compat.jar",
+      "sha256": "863146bfcf8870a73caa824a1c33fe60f72b1400fe5c83ccd73c3af4793efb97"
+    },
+    {
+      "owner": "figura_bettercombatpal_compat",
+      "target": "playeranimator",
+      "type": "required",
+      "version_range": "[2.0.4,)",
+      "side": "CLIENT",
+      "project_id": 1630988,
+      "file_id": 8589006,
+      "container": "figura_bettercombatpal_compat.jar",
+      "sha256": "863146bfcf8870a73caa824a1c33fe60f72b1400fe5c83ccd73c3af4793efb97"
+    },
+    {
+      "owner": "figura_bettercombatpal_compat",
+      "target": "bettercombat",
+      "type": "optional",
+      "version_range": "[2.4.0,)",
+      "side": "CLIENT",
+      "project_id": 1630988,
+      "file_id": 8589006,
+      "container": "figura_bettercombatpal_compat.jar",
+      "sha256": "863146bfcf8870a73caa824a1c33fe60f72b1400fe5c83ccd73c3af4793efb97"
+    },
+    {
+      "owner": "chatfaces",
+      "target": "figura",
+      "type": "required",
+      "version_range": "[0.1.6+1.21.1]",
+      "side": "CLIENT",
+      "project_id": 1799854,
+      "file_id": 9585462,
+      "container": "chatfaces.jar",
+      "sha256": "25dda3c165e56e8e278e3451119eda7d2b1de7207815a79deb5134b79894c44c"
+    }
+  ]
+}

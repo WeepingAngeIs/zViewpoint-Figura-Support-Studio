@@ -1,2 +1,41 @@
-# zViewpoint-Figura-Support-Studio
-zViewpoint Figura Support Studio
+# Viewpoint Figura Support Studio
+
+Original standalone camera mod for Minecraft **1.21.1**, NeoForge **21.1.249**, Java **21**. One JAR provides local camera features and an optional dedicated-server cooperative zoom policy. Better First Person is not a dependency.
+
+## Controls and settings
+
+Open **Mods → Viewpoint Figura Support Studio → Config**, or assign **Open Viewpoint Studio** under Minecraft Controls. The existing perspective key/controller binding cycles first person, rear third person, front-facing third person and over-the-shoulder view. Configure which views appear and their order. First person always remains available.
+
+Extra keybinds start **unbound** to preserve pack controls: zoom closer, zoom farther, shoulder swap, settings, and a hold-to-scroll-zoom modifier. Regular scrolling still selects hotbar slots. Settings include distance (0.25–32 blocks), shoulder offset/height, smooth zoom, optional visible first-person body, crosshair convergence, and a vanilla reset. No player rotation, target selection or interaction-reach code is replaced. Shoulder mode allows the existing vanilla crosshair/attack-indicator path.
+
+Collision uses near-plane corner rays plus an expanded-voxel sweep along the camera path. Incoming obstructions shorten the camera immediately; returning outward is smoothed. It does not orbit around walls to search for another position. Unloaded chunks and extreme unsupported display geometry use a close fallback.
+
+## Figura and Better Combat
+
+The audited integration is Figura **0.1.6+1.21.1**, Better Combat **2.4.0+1.21.1**, Player Animator **2.0.4+1.21.1**, and Figura Better Combat compatibility **1.0.0**. Exact artifacts and hashes are pinned in `ci/integration-pins.json` and the client audit. Keep these mods and their shared libraries.
+
+The Figura settings screen lists the loaded avatar's model branches. Hide head geometry and select additional branches only for your own first-person render. Preferences are stored by avatar-content fingerprint; model visibility fields, avatar Lua, animation and uploaded avatar data are not rewritten. Third-person and remote-player rendering do not use this filter. Existing avatar scripts can hide their own body; Studio does not force it visible. Studio's optional extra body pass yields to an active native Player Animator first-person body pass.
+
+Missing Figura leaves ordinary camera use available. Unsupported Figura/render signatures disable its filter and defer camera ownership. A supported avatar's scripted camera is also respected. Detected competing distance-camera mods pause Studio controls rather than stack transforms: Shoulder Surfing, Zume, First Person Model, Real Camera and Better Third Person.
+
+## Optional server companion
+
+The same JAR can run on a dedicated server; ordinary local camera use does not require it. In the world's `serverconfig/viewpointstudio-server.toml`:
+
+```toml
+[companion]
+publishZoomCap = true
+maxThirdPersonDistance = 8.0
+```
+
+The server sends only to clients advertising Studio's optional channel. The limit covers the complete eye-to-camera distance, including shoulder offsets. Invalid/nonfinite received limits clamp conservatively; lowered caps apply immediately. Settings are bound to the current connection and cleared when leaving. The policy does not move first-person cameras, change reach, widen a tighter wall limit or affect clients without Studio. This is cooperative behavior, not an anti-cheat. Vanilla reset keeps a received server maximum for cooperating clients.
+
+## Verification and pack scope
+
+All builds and game tests run on standard free GitHub-hosted Ubuntu Actions. The smoke harness is a separate **test source set**, not part of the distributed JAR. It verifies the loaded production mod's physical JAR path and SHA-256 before driving native player inputs. Original screenshots, structured assertions, runtime mod lists, logs and provenance are consolidated into one run-specific evidence artifact. No private avatars, credentials, player saves or whole pack archives are published.
+
+The client audit uses the supplied Unyielding 1.0.15 export and a November 28 startup log; this is **not a fresh current-client inventory**. Read [the audit and conservative swap/rollback notes](docs/CLIENT_AUDIT.md). Camera replacement remains conditional on actual pack runtime verification. No live/TEST profile is modified, no upstream mod is upgraded, and no default-branch merge or release is part of this branch.
+
+## Development
+
+Production source is original MIT-licensed code, copyright 2026 anya6666. Third-party runtime artifacts are fetched by exact public download ID with checked SHA-256 only inside the disposable hosted test environment and are not bundled. Gradle/ModDev and the loader version are pinned. Build and test instructions are implemented by `.github/workflows/verify.yml`; do not use local game/build runs for this work order.
