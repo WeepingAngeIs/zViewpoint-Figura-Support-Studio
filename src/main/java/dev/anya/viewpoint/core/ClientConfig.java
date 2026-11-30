@@ -8,6 +8,7 @@ public final class ClientConfig {
     public boolean enabled = true;
     public boolean visibleBody = false;
     public boolean figuraFiltering = true;
+    /** Project the existing crosshair onto the native picked point without rotating the camera. */
     public boolean alignShoulderCrosshair = true;
     public boolean rightShoulder = true;
     public double requestedDistance = 4.0;

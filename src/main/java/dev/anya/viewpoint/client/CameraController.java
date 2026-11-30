@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 
-/** Owns only the rendered camera. Player rotation, picking, reach, and the HUD are untouched. */
+/** Translates only the rendered camera. Camera rotation, player rotation, picking, and reach are untouched. */
 public final class CameraController {
     public record Pose(Vec3 position, Float yaw, Float pitch) { }
     private static long previousFrame;
@@ -81,17 +81,6 @@ public final class CameraController {
         Vec3 position = length < 1.0e-8 ? eye : eye.add(delta.scale(actualDistance / length));
         previousEye = eye; previousMode = mode;
         ClientRuntime.diagnostic(eye.distanceTo(position), fraction, "");
-        if (mode == CameraMode.SHOULDER && config.alignShoulderCrosshair) {
-            // Converge on the existing vanilla pick. This never writes player yaw/pitch or selects a target.
-            Vec3 aim = mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS
-                    ? mc.hitResult.getLocation() : entity.getEyePosition(partialTick).add(entity.getViewVector(partialTick).scale(64));
-            Vec3 direction = aim.subtract(position);
-            if (direction.lengthSqr() > 0.01) {
-                float yaw = (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
-                float pitch = (float) -Math.toDegrees(Math.atan2(direction.y, Math.hypot(direction.x, direction.z)));
-                return new Pose(position, yaw, pitch);
-            }
-        }
         return new Pose(position, null, null);
     }
 

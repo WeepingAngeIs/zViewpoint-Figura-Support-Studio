@@ -82,16 +82,17 @@ def check_report(path, expected_hash, absent=False):
     return report
 
 
-def run_scenario(name, integrations, expected_hash):
+def run_scenario(name, integrations, expected_hash, avatar='synthetic'):
     prepare(integrations)
     target = OUTPUT / name
     target.mkdir(parents=True, exist_ok=True)
-    args = [f'-PstudioScenario={name}', f'-PstudioIntegrations={str(integrations).lower()}']
+    args = [f'-PstudioScenario={name}', f'-PstudioIntegrations={str(integrations).lower()}', f'-PstudioAvatar={avatar}']
     server_args = ['gradle', '--no-daemon', 'runSmokeServer', *args]
     if not integrations:
         server_args.append('-PwithoutStudio=true')
     server = client = None
     outcome = {'scenario': name, 'status': 'RUNNING', 'exactIntegrations': integrations,
+               'avatarFixture': avatar if integrations else 'none',
                'serverCompanionPresent': integrations, 'startedUtc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
     try:
         with (target / 'server-launch.log').open('w') as server_log:
@@ -129,6 +130,10 @@ def run_scenario(name, integrations, expected_hash):
         outcome['finishedUtc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
         (target / 'outcome.json').write_text(json.dumps(outcome, indent=2) + '\n')
     if outcome['status'] == 'FAIL':
+        # The useful cause is often the start of a native client crash, while a
+        # Gradle log ends with only its generic nonzero-exit summary.
+        for crash in sorted((target / 'client/crash-reports').glob('*.txt')):
+            print(crash.name + '\n' + '\n'.join(crash.read_text(errors='replace').splitlines()[:45]), flush=True)
         for name in ('server-launch.log', 'client-launch.log'):
             path = target / name
             if path.is_file():
@@ -145,10 +150,11 @@ def main():
     sha = hashlib.sha256(jars[0].read_bytes()).hexdigest()
     OUTPUT.mkdir(parents=True, exist_ok=True)
     outcomes = [run_scenario('no-integrations-no-server-companion', False, sha),
-                run_scenario('exact-integrations-server-cap', True, sha)]
+                run_scenario('exact-integrations-server-cap', True, sha),
+                run_scenario('jackalope-purple-exact-integrations', True, sha, avatar='jackalope-purple')]
     if any(row['status'] != 'PASS' for row in outcomes):
         raise SystemExit('At least one real packaged runtime scenario did not pass; preserved evidence identifies its scope and failure.')
-    print('Both exact packaged runtime scenarios passed.', flush=True)
+    print('All three exact packaged runtime scenarios passed.', flush=True)
 
 
 if __name__ == '__main__':

@@ -16,6 +16,7 @@ def integrationFixture = providers.gradleProperty('studioIntegrations').getOrEls
 def clientFixture = providers.gradleProperty('studioClient').getOrElse('false').toBoolean()
 def withoutStudio = providers.gradleProperty('withoutStudio').getOrElse('false').toBoolean()
 def scenario = providers.gradleProperty('studioScenario').getOrElse('baseline')
+def avatarFixture = providers.gradleProperty('studioAvatar').getOrElse('synthetic')
 
 sourceSets {
     smoke {
@@ -59,6 +60,8 @@ neoForge {
             systemProperty 'viewpointstudio.smoke', 'true'
             systemProperty 'viewpointstudio.smoke.scenario', scenario
             systemProperty 'viewpointstudio.smoke.integrations', Boolean.toString(integrationFixture)
+            systemProperty 'viewpointstudio.smoke.avatar', avatarFixture
+            systemProperty 'viewpointstudio.smoke.avatarZip', file('fixtures/avatar/jackalope-purple.zip').absolutePath
             systemProperties.put('viewpointstudio.smoke.expectedJar', productionJarFile.map { it.asFile.absolutePath })
             jvmArgument '-Xmx3G'
         }

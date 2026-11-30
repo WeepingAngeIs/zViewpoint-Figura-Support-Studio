@@ -20,5 +20,7 @@ public final class StudioClient {
         NeoForge.EVENT_BUS.addListener(ClientRuntime::logout);
         NeoForge.EVENT_BUS.addListener(ClientRuntime::scroll);
         NeoForge.EVENT_BUS.addListener(FirstPersonBody::render);
+        NeoForge.EVENT_BUS.addListener(ShoulderAim::beginFrame);
+        NeoForge.EVENT_BUS.addListener(ShoulderAim::capture);
     }
 }

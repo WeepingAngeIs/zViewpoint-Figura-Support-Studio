@@ -28,9 +28,16 @@ public final class FiguraScreen extends Screen {
         hideHead.active = !FiguraSupport.currentAvatarKey().isEmpty();
         EditBox search = new EditBox(font, left, 78, panelWidth, 18, Component.literal("Search avatar parts"));
         search.setMaxLength(128); search.setValue(query); search.setHint(Component.literal("Search parts by name or parent type"));
-        search.setResponder(value -> { query = value; firstRow = 0; rebuildWidgets(); });
         addRenderableWidget(search);
-        if (!query.isEmpty()) { setInitialFocus(search); search.moveCursorToEnd(false); }
+        // Cursor/focus initialization also emits EditBox value callbacks on this Minecraft
+        // version. Install the responder afterwards, and ignore unchanged values so native
+        // cursor movement cannot recursively rebuild the screen.
+        setInitialFocus(search);
+        search.moveCursorToEnd(false);
+        search.setResponder(value -> {
+            if (value.equals(query)) return;
+            query = value; firstRow = 0; rebuildWidgets();
+        });
         List<FiguraSupport.PartChoice> choices = FiguraSupport.listCurrentParts().stream()
                 .filter(part -> (part.path() + " " + part.parentType()).toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT))).toList();
         int count = Math.max(1, (height - 153) / 22);

@@ -5,6 +5,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.anya.viewpoint.client.ClientKeys;
 import dev.anya.viewpoint.client.ClientRuntime;
+import dev.anya.viewpoint.client.ShoulderAim;
+import dev.anya.viewpoint.integration.FiguraSupport;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -13,6 +15,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.tutorial.TutorialSteps;
@@ -50,13 +53,14 @@ public final class ClientSmoke {
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
     private static int step, age;
     private static long started, stepStarted, frames, captureAfter;
-    private static boolean initialized, finished, disconnectExpected, integrations;
+    private static boolean initialized, finished, disconnectExpected, integrations, realAvatar;
     private static String captureName, captureScope;
+    private static BooleanSupplier captureCondition = () -> true;
     private static double nearDistance, beforeZoom, firstShoulderX;
     private static float beforeYaw, beforePitch;
     private static int originalFov;
     private static long filteredBefore;
-    private static String baselineTarget;
+    private static String baselineTarget, realAvatarKey;
     private static Map<String, Boolean> originalAvatarVisibility;
 
     private static Minecraft mc() { return Minecraft.getInstance(); }
@@ -87,6 +91,12 @@ public final class ClientSmoke {
         frames++;
         if (!initialized || finished || captureName == null || frames < captureAfter) return;
         try {
+            if (!captureCondition.getAsBoolean()) return;
+            // Hold the physical attack until a real active render frame exists.
+            // A request made on an active tick must never be mislabeled if the
+            // delayed screenshot frame happened to fall between attacks.
+            if (!realAvatar && captureName.equals("13-first-person-active-swing.png")
+                    && !(integrations ? FiguraFixture.attackActive() : mc().player != null && mc().player.swinging)) return;
             Path images = output().resolve("screenshots"); Files.createDirectories(images);
             Path file = images.resolve(captureName);
             try (NativeImage pixels = Screenshot.takeScreenshot(mc().getMainRenderTarget())) { pixels.writeToFile(file); }
@@ -102,6 +112,7 @@ public final class ClientSmoke {
 
     private static void initialize() {
         PackagedArtifact.hostedOnly(); integrations = Boolean.getBoolean("viewpointstudio.smoke.integrations");
+        realAvatar = "jackalope-purple".equals(System.getProperty("viewpointstudio.smoke.avatar"));
         REPORT.put("loadedArtifact", PackagedArtifact.verify());
         REPORT.put("scenario", System.getProperty("viewpointstudio.smoke.scenario"));
         REPORT.put("loadedIntegrations", PackagedArtifact.integrations());
@@ -109,7 +120,9 @@ public final class ClientSmoke {
         REPORT.put("runAttempt", System.getenv("GITHUB_RUN_ATTEMPT"));
         REPORT.put("captureMethod", "Original Minecraft main framebuffer at RenderFrameEvent.Post; no generated image, editing, compositing, HTML or reproduction");
         REPORT.put("inputMethod", "Native key mappings rebound only in the disposable client; actual XTEST keyboard/mouse events through xdotool. Synthetic scene setup and fixed viewing poses are separate fixture operations.");
-        REPORT.put("scope", "Synthetic generated world and original synthetic avatar. Exact named installed integrations where enabled. No full Unyielding pack or user avatar/assets/world/player files.");
+        REPORT.put("scope", realAvatar
+                ? "Original disposable world with the authorized, unchanged Jackalope Purple avatar selected through Figura's real Wardrobe. Exact installed integration versions; no full Unyielding pack or live/TEST profile."
+                : "Synthetic generated world and original synthetic avatar where enabled. Exact named installed integrations. No full Unyielding pack, actual user avatar, or live/TEST profile in this scenario.");
         REPORT.put("checks", CHECKS); REPORT.put("screenshots", CAPTURES);
         add("connect through the player connection entry point", () -> mc().screen instanceof TitleScreen && mc().getOverlay() == null, () -> {
             bind(ClientKeys.ZOOM_IN, GLFW.GLFW_KEY_J); bind(ClientKeys.ZOOM_OUT, GLFW.GLFW_KEY_K);
@@ -118,6 +131,7 @@ public final class ClientSmoke {
             mc().getTutorial().setStep(TutorialSteps.NONE); mc().options.guiScale().set(2); mc().resizeDisplay();
             originalFov = mc().options.fov().get(); connect();
         });
+        if (realAvatar) { realAvatarSteps(); return; }
         add("prepare original open-space scene", () -> mc().player != null && mc().level != null && settled(50), () -> {
             PhysicalInput.focus(); command("scene open");
             if (integrations) {
@@ -171,6 +185,7 @@ public final class ClientSmoke {
         });
         waitStep("verify shoulder view", 35, () -> {
             require(mode().equals("SHOULDER"), "Native F5 did not select shoulder mode"); unchangedTarget(); collisionSafe();
+            shoulderFrame(true);
             firstShoulderX = mc().gameRenderer.getMainCamera().getPosition().x - mc().player.getEyePosition().x;
             beforeYaw = mc().player.getYRot(); beforePitch = mc().player.getXRot();
             require(Math.abs(firstShoulderX) > .05, "Shoulder camera has no horizontal offset");
@@ -181,9 +196,9 @@ public final class ClientSmoke {
             double x = mc().gameRenderer.getMainCamera().getPosition().x - mc().player.getEyePosition().x;
             require(x * firstShoulderX < 0, "Native shoulder swap did not change sides");
             require(angleDifference(beforeYaw, mc().player.getYRot()) < .01 && Math.abs(beforePitch - mc().player.getXRot()) < .01, "Shoulder swap rotated the player");
-            unchangedTarget(); collisionSafe(); beforeZoom = ClientRuntime.config().requestedDistance;
-            check("four-view-cycle-and-shoulder-swap", "Actual F5 inputs reached first, rear, front and shoulder modes; H moved the shoulder across the player without changing player yaw/pitch or native target. Default shoulder crosshair convergence may rotate the rendered camera toward that same target.");
-            capture("05-shoulder-other.png", "Opposite shoulder after real key input; player direction and native target remain unchanged, with configurable camera convergence");
+            unchangedTarget(); collisionSafe(); shoulderFrame(true); beforeZoom = ClientRuntime.config().requestedDistance;
+            check("four-view-cycle-and-shoulder-swap", "Actual F5 inputs reached first, rear, front and shoulder modes; H moved the shoulder across the player without changing camera/player yaw/pitch or native target. The original reticle projects that existing target with default alignment enabled.");
+            capture("05-shoulder-other.png", "Opposite shoulder after real key input; fixed camera/player direction and projected native reticle");
         });
         waitStep("hold the native near-zoom key", 8, () -> PhysicalInput.down("j"));
         waitStep("release the native near-zoom key", 50, () -> PhysicalInput.up("j"));
@@ -204,27 +219,26 @@ public final class ClientSmoke {
             capture("07-wide-zoom.png", integrations ? "Wide request safely limited by the actual dedicated server's 3-block cap" : "Wide local zoom on a server without the Studio companion");
         });
         waitStep("prepare rear obstruction", 8, () -> {
-            // The default alignment option was exercised above. Disable convergence
-            // through the real persisted setting for a strict rotation-free collision check.
-            ClientRuntime.config().alignShoulderCrosshair = false; ClientRuntime.save();
+            require(ClientRuntime.config().alignShoulderCrosshair, "Default native-target projection was unexpectedly disabled");
             command("scene wall");
         });
         waitStep("verify wall collision", 45, () -> {
             pose(0, 0); collisionSafe();
             require(mc().gameRenderer.getMainCamera().getPosition().z > -1.1, "Camera crossed the wall's near face");
-            require(distance() < 2, "Wall did not tuck the camera inward"); unchangedTarget();
+            require(distance() < 2, "Wall did not tuck the camera inward"); unchangedTarget(); shoulderFrame(true);
             capture("08-wall-tuck.png", "Actual collision with a solid wall behind the player; no camera rotation or block crossing");
         });
         waitStep("test opposite shoulder against the same wall", 8, () -> PhysicalInput.key("h"));
         waitStep("verify opposite-shoulder wall collision", 30, () -> {
             collisionSafe(); require(mc().gameRenderer.getMainCamera().getPosition().z > -1.1, "Opposite shoulder crossed wall");
+            shoulderFrame(true);
             capture("09-other-shoulder-wall.png", "Same tight wall checked from the opposite shoulder");
         });
         waitStep("prepare low ceiling", 8, () -> command("scene ceiling"));
         waitStep("look down under low ceiling", 30, () -> pose(0, 55));
         waitStep("verify ceiling collision", 35, () -> {
             collisionSafe(); require(mc().gameRenderer.getMainCamera().getPosition().y < 68.1, "Camera crossed the low ceiling");
-            require(Math.abs(mc().gameRenderer.getMainCamera().getXRot() - mc().player.getXRot()) < .01, "Ceiling collision rotated camera pitch");
+            shoulderFrame(false);
             check("wall-ceiling-and-both-shoulders", "Client collision checks found no solid near-camera overlap or blocked eye-to-camera segment in wall/ceiling scenes; camera pitch/yaw stayed tied to the player.");
             capture("10-ceiling-tuck.png", "Low ceiling while looking down; camera tucks in along the requested direction");
         });
@@ -340,10 +354,10 @@ public final class ClientSmoke {
         });
         waitStep("leave through the actual pause menu", 20, () -> { disconnectExpected = true; PhysicalInput.key("Escape"); });
         add("click the native disconnect control", () -> mc().screen != null && settled(10), () -> clickContaining("Disconnect"));
-        add("verify connection policy clears on leaving", () -> mc().player == null && mc().screen instanceof TitleScreen && settled(25), () -> {
+        add("verify connection policy clears on leaving", () -> disconnectedMenu() && settled(25), () -> {
             require(ClientRuntime.serverCap().isEmpty(), "Server cap leaked after leaving the connection");
             check("policy-cleared-on-disconnect", "The real disconnect cleared serverCap before the next connection.");
-            capture("15-disconnected-policy-cleared.png", "Actual title screen after leaving; connection-specific cap is empty in the capture manifest");
+            capture("15-disconnected-policy-cleared.png", "Actual native post-disconnect menu; connection-specific cap is empty in the capture manifest");
         });
         waitStep("reconnect through the player connection entry point", 8, ClientSmoke::connect);
         add("verify reconnect receives the right policy", () -> mc().player != null && mc().level != null && settled(60), () -> {
@@ -353,6 +367,193 @@ public final class ClientSmoke {
         waitStep("capture reconnect", 45, () -> capture("16-reconnected.png", "Actual reconnected player session and safely applied connection policy"));
         waitStep("request fixture server completion", 10, () -> { disconnectExpected = true; command("finish"); });
         waitStep("finish hosted checks", 15, ClientSmoke::finish);
+    }
+
+    /** The supplied scripted avatar is a distinct scenario, never substituted for the synthetic occluder. */
+    private static void realAvatarSteps() {
+        require(integrations, "The real-avatar scenario requires the exact supplied integrations");
+        add("prepare native Figura Wardrobe selection", () -> mc().player != null && mc().level != null && settled(50), () -> {
+            PhysicalInput.focus(); command("scene open");
+            ClientRuntime.config().visibleBody = true; ClientRuntime.save(); RealAvatarFixture.begin();
+        });
+        add("verify unchanged avatar through the native Figura loader", () -> settled(20) && RealAvatarFixture.ready(), () -> {
+            var mods = PackagedArtifact.integrations();
+            require("0.1.6+1.21.1".equals(mods.get("figura")) && "2.4.0+1.21.1".equals(mods.get("bettercombat"))
+                    && "2.0.4+1.21.1".equals(mods.get("playeranimator"))
+                    && "1.0.0".equals(mods.get("figura_bettercombatpal_compat")), "Real avatar did not load with the exact supplied integrations");
+            REPORT.put("avatarFixture", RealAvatarFixture.describe()); expectPolicy();
+            realAvatarKey = FiguraSupport.currentAvatarKey();
+            check("native-unchanged-avatar-selection", "Physical Wardrobe avatar-row clicks loaded the authorized archive through Figura itself, including all nine original Lua files and 36 model animations.");
+            capture("00-native-figura-selection.png", "Actual Figura Wardrobe after selecting the unchanged, user-authorized Jackalope Purple avatar");
+        });
+        waitStep("leave the native Wardrobe", 8, RealAvatarFixture::closeWardrobe);
+        add("prepare unchanged first-person comparison", () -> mc().screen == null && settled(30), () -> {
+            pose(0, 0); RealAvatarFixture.setFiltering(false); baselineTarget = target();
+            require(baselineTarget.equals("block:0,66,3"), "Native aim did not retain the fixture target");
+        });
+        waitStep("capture actual avatar with Studio filtering off", 40, () -> {
+            require(mode().equals("FIRST_PERSON"), "Avatar reference is not first person");
+            capture("01-jackalope-unfiltered-first-person.png", "Unchanged Jackalope first person with Studio filtering disabled; its original Lua retains control of native visibility");
+        });
+        waitStep("prepare unfiltered actual-avatar attack reference", 8, () -> command("scene combat"));
+        waitStep("hold native attack with the local filter off", 40, PhysicalInput::mouseDown);
+        attackCapture("01a-jackalope-unfiltered-active-swing.png", "Reference only: unchanged Jackalope active Better Combat swing with Studio filtering off", .35, .65);
+        waitStep("release the unfiltered attack reference", 8, PhysicalInput::mouseUp);
+        waitStep("restore the ordinary target scene", 35, () -> command("scene open"));
+        waitStep("open Studio settings through its native key", 8, () -> PhysicalInput.key("o"));
+        waitStep("open the actual per-avatar editor", 15, () -> clickContaining("Figura: choose hidden parts"));
+        waitStep("search the authored Jackalope head branch", 15, () -> {
+            require(mc().screen.getClass().getSimpleName().equals("FiguraScreen"), "Jackalope parts editor did not open");
+            for (var child : mc().screen.children()) if (child instanceof EditBox edit) {
+                PhysicalInput.click(edit); PhysicalInput.text(RealAvatarFixture.searchTerm()); return;
+            }
+            throw new IllegalStateException("Jackalope parts editor has no native search field");
+        });
+        waitStep("enable the per-avatar local filter through its real button", 15, () -> clickContaining("Local filter: Off"));
+        waitStep("select only the authored head branch", 15, () -> clickContaining("[Avatar]"));
+        waitStep("verify the native Jackalope selection", 15, () -> {
+            require(ClientRuntime.config().figuraFiltering && FiguraSupport.isExplicitlyHidden(RealAvatarFixture.selectedHeadPath()),
+                    "Actual editor did not persist the authored head rule");
+            widgetBounds(); filteredBefore = RealAvatarFixture.filteredCount();
+            check("native-authored-head-selection", "Native search text and real editor buttons selected " + RealAvatarFixture.selectedHeadPath() + ". Original model files, scripts, animations and native part state were not edited.");
+            capture("02-jackalope-native-head-rule.png", "Actual per-avatar editor selecting the authored Jackalope head branch for local first person");
+        });
+        waitStep("close Jackalope parts editor", 8, () -> PhysicalInput.key("Escape"));
+        waitStep("return from Studio settings to the player", 8, () -> PhysicalInput.key("Escape"));
+        waitStep("capture selected first-person rule", 35, () -> {
+            require(mc().screen == null && mode().equals("FIRST_PERSON"), "Player did not return to first person");
+            unchangedTarget();
+            check("script-owned-visibility", "The authored Lua may already hide head/body in first person. Filtered counter delta after selecting the rule: "
+                    + (RealAvatarFixture.filteredCount() - filteredBefore) + "; zero is recorded as a redundant rule, not proof that scripts were overridden.");
+            capture("03-jackalope-filtered-first-person.png", "Unchanged scripted Jackalope first person with its selected local head rule; original Lua visibility remains authoritative");
+        });
+        waitStep("F5 to real avatar rear view", 8, () -> PhysicalInput.key("F5"));
+        waitStep("capture unchanged rear avatar", 35, () -> {
+            require(mode().equals("REAR"), "F5 did not reach rear view"); unchangedTarget(); collisionSafe();
+            filteredBefore = RealAvatarFixture.filteredCount();
+            capture("04-jackalope-rear.png", "Normal Jackalope rear third person while the local first-person rule is enabled");
+        });
+        waitStep("verify rear view does not apply first-person rules", 15, () -> {
+            require(RealAvatarFixture.filteredCount() == filteredBefore, "First-person Jackalope rule leaked into rear view"); PhysicalInput.key("F5");
+        });
+        waitStep("capture front avatar with filter off", 35, () -> {
+            require(mode().equals("FRONT"), "F5 did not reach front view"); RealAvatarFixture.setFiltering(false);
+        });
+        waitStep("record native third-person reference", 25, () -> {
+            unchangedTarget(); capture("05-jackalope-front-filter-off.png", "Normal front-facing Jackalope with Studio filter off; same scene and authored scripts as the next comparison");
+        });
+        waitStep("enable head rule without mutating third-person state", 8, () -> {
+            Map<String, Boolean> before = RealAvatarFixture.visibility(); RealAvatarFixture.setFiltering(true);
+            require(before.equals(RealAvatarFixture.visibility()), "Selecting a local rule mutated native Jackalope part state");
+            filteredBefore = RealAvatarFixture.filteredCount();
+        });
+        waitStep("verify normal front appearance and capture", 30, () -> {
+            require(RealAvatarFixture.filteredCount() == filteredBefore, "Jackalope filter affected front-facing rendering");
+            check("normal-third-person-scripted-avatar", "Head-rule changes left every native part visibility value unchanged in the same front-view context, and the real Figura filter counter stayed unchanged across subsequent third-person frames. Original captures show both settings.");
+            capture("06-jackalope-front-filter-on.png", "Same normal front-facing Jackalope with Studio head rule on; first-person filtering remains inactive in this view");
+        });
+        waitStep("F5 to actual avatar shoulder", 8, () -> PhysicalInput.key("F5"));
+        waitStep("capture real avatar shoulder and native aim", 35, () -> {
+            require(mode().equals("SHOULDER"), "F5 did not reach shoulder view"); unchangedTarget(); collisionSafe(); shoulderFrame(true);
+            firstShoulderX = mc().gameRenderer.getMainCamera().getPosition().x - mc().player.getEyePosition().x;
+            capture("07-jackalope-shoulder.png", "Unchanged Jackalope shoulder view with projected original native target and fixed camera direction");
+        });
+        waitStep("swap the real avatar shoulder", 8, () -> PhysicalInput.key("h"));
+        waitStep("verify opposite real avatar shoulder", 30, () -> {
+            require(firstShoulderX * (mc().gameRenderer.getMainCamera().getPosition().x - mc().player.getEyePosition().x) < 0,
+                    "Shoulder key did not swap the real avatar view");
+            unchangedTarget(); collisionSafe(); shoulderFrame(true);
+            capture("08-jackalope-other-shoulder.png", "Opposite shoulder through real input; original Lua, aim and camera direction remain intact");
+        });
+        waitStep("hold close zoom for actual avatar", 8, () -> PhysicalInput.down("j"));
+        waitStep("release actual-avatar close zoom", 50, () -> PhysicalInput.up("j"));
+        waitStep("capture real avatar at close zoom", 35, () -> {
+            nearDistance = distance(); require(nearDistance < 2, "Jackalope close zoom did not approach the player");
+            collisionSafe(); capture("09-jackalope-close.png", "Close Jackalope shoulder zoom remains available below the dedicated server maximum");
+        });
+        waitStep("hold wide zoom for actual avatar", 8, () -> PhysicalInput.down("k"));
+        waitStep("release actual-avatar wide zoom", 80, () -> PhysicalInput.up("k"));
+        waitStep("verify actual-avatar server cap", 40, () -> {
+            expectPolicy(); require(distance() > nearDistance + .5 && distance() <= 3.15, "Jackalope camera did not respect near/far cap behavior");
+            require(mc().options.fov().get() == originalFov, "Jackalope distance zoom changed FOV");
+            capture("10-jackalope-capped-wide.png", "Wide Jackalope zoom request constrained by the real server's three-block maximum"); command("scene wall");
+        });
+        waitStep("verify actual-avatar wall collision", 40, () -> {
+            collisionSafe(); shoulderFrame(true); require(distance() < 2 && mc().gameRenderer.getMainCamera().getPosition().z > -1.1, "Jackalope camera crossed the wall");
+            capture("11-jackalope-wall.png", "Actual Jackalope camera tucked against the same tight wall with native-target projection enabled");
+        });
+        waitStep("restore open scene and first-person perspective", 8, () -> { command("scene combat"); PhysicalInput.key("F5"); });
+        waitStep("start actual first-person Better Combat attack", 45, () -> {
+            require(mode().equals("FIRST_PERSON"), "Jackalope cycle did not wrap to first person"); pose(0, 0); PhysicalInput.mouseDown();
+        });
+        attackCapture("12a-jackalope-first-swing-early.png", "First-person Jackalope Better Combat swing, early native keyframe phase", .05, .30);
+        attackCapture("12b-jackalope-first-swing-middle.png", "First-person Jackalope Better Combat swing, middle native keyframe phase", .35, .65);
+        attackCapture("12c-jackalope-first-swing-late.png", "First-person Jackalope Better Combat swing, late native keyframe phase", .70, .96);
+        waitStep("release actual first-person attack", 8, PhysicalInput::mouseUp);
+        waitStep("enter rear view for third-person animation regression", 35, () -> PhysicalInput.key("F5"));
+        waitStep("start actual third-person Better Combat attack", 35, () -> {
+            require(mode().equals("REAR"), "Third-person animation fixture is not rear view"); filteredBefore = RealAvatarFixture.filteredCount(); PhysicalInput.mouseDown();
+        });
+        attackCapture("13a-jackalope-third-swing-early.png", "Normal third-person Jackalope Better Combat swing, early native keyframe phase", .05, .30);
+        attackCapture("13b-jackalope-third-swing-middle.png", "Normal third-person Jackalope Better Combat swing, middle native keyframe phase", .35, .65);
+        attackCapture("13c-jackalope-third-swing-late.png", "Normal third-person Jackalope Better Combat swing, late native keyframe phase", .70, .96);
+        waitStep("release actual third-person attack", 8, PhysicalInput::mouseUp);
+        waitStep("verify attack scope and Lua health", 35, () -> {
+            require(RealAvatarFixture.filteredCount() == filteredBefore, "First-person rules changed third-person Better Combat rendering");
+            require(RealAvatarFixture.hookCount() > 0, "The actual Figura renderer hook was not exercised");
+            REPORT.put("avatarFixtureFinal", RealAvatarFixture.describe());
+            check("actual-scripted-avatar-better-combat", "Real held mouse input drove exact Better Combat attacks. Early/middle/late first- and third-person captures were gated on actual active keyframe state at capture time; third-person filtered count stayed unchanged and original Lua remained healthy.");
+            PhysicalInput.key("F5");
+        });
+        waitStep("capture front after actual animation", 30, () -> {
+            require(mode().equals("FRONT"), "Post-animation view is not front-facing");
+            capture("14-jackalope-front-after-swing.png", "Normal front-facing Jackalope after the active first- and third-person Better Combat sequences");
+        });
+        waitStep("return through shoulder toward first person", 8, () -> PhysicalInput.key("F5"));
+        waitStep("complete real F5 wrap", 20, () -> PhysicalInput.key("F5"));
+        waitStep("prepare normal held-item use", 25, () -> { require(mode().equals("FIRST_PERSON"), "Real avatar did not wrap back to first person"); command("scene bow"); });
+        waitStep("select the actual bow hotbar slot", 35, () -> PhysicalInput.key("2"));
+        waitStep("draw the bow through physical use input", 20, PhysicalInput::rightDown);
+        add("capture actual-avatar normal hand use", () -> settled(12) && mc().player.isUsingItem(), () -> {
+            require(mc().player.getUseItem().is(net.minecraft.world.item.Items.BOW), "Native Jackalope use input did not draw the bow");
+            capture("15-jackalope-normal-bow-use.png", "Unchanged Jackalope first-person bow use through native mouse input");
+        });
+        waitStep("release the real avatar bow", 8, PhysicalInput::rightUp);
+        waitStep("leave the actual-avatar server through pause", 20, () -> { disconnectExpected = true; PhysicalInput.key("Escape"); });
+        add("click actual-avatar disconnect", () -> mc().screen != null && settled(10), () -> clickContaining("Disconnect"));
+        add("verify actual-avatar connection policy is cleared", () -> disconnectedMenu() && settled(25), () -> {
+            require(ClientRuntime.serverCap().isEmpty(), "Jackalope session cap survived disconnection");
+            capture("16-jackalope-disconnected.png", "Native post-disconnect menu; actual avatar session's connection policy has been cleared");
+        });
+        waitStep("reconnect actual-avatar player", 8, ClientSmoke::connect);
+        add("verify actual-avatar reconnect policy", () -> mc().player != null && mc().level != null && settled(60), () -> {
+            disconnectExpected = false; expectPolicy(); command("scene open");
+            REPORT.put("avatarAfterReconnect", RealAvatarFixture.describe());
+            check("actual-avatar-reconnect", "The player left through the native pause menu, the prior cap cleared, and the next real connection received the server maximum again. Exact Figura clears local avatar selection on disconnect; this separate cap test does not silently reselect it.");
+        });
+        waitStep("capture the real avatar reconnect", 45, () -> capture("17-jackalope-reconnected.png", "Reconnected camera/cap session; exact Figura's native local-avatar unload behavior is recorded separately from the prior Jackalope captures"));
+        waitStep("explicitly reopen native Wardrobe after reconnect", 8, RealAvatarFixture::begin);
+        add("verify manual avatar re-selection retains its local rule", () -> settled(20) && RealAvatarFixture.ready(), () -> {
+            require(realAvatarKey.equals(FiguraSupport.currentAvatarKey()), "Unchanged reselected avatar did not retain its content fingerprint");
+            require(FiguraSupport.isExplicitlyHidden(RealAvatarFixture.selectedHeadPath()), "Per-avatar head rule did not survive native unload and manual re-selection");
+            REPORT.put("avatarAfterExplicitReselection", RealAvatarFixture.describe());
+            check("explicit-avatar-reselection-persistence", "After separately recording Figura's native unload, the fixture explicitly reopened Wardrobe and clicked the same original avatar. Its fingerprint and selected head rule persisted. This is a disclosed player action, not automatic reload behavior added by Studio.");
+            RealAvatarFixture.closeWardrobe();
+        });
+        add("capture the explicitly reselected avatar", () -> mc().screen == null && settled(35), () -> {
+            expectPolicy(); require(mode().equals("FIRST_PERSON"), "Reselected avatar is not in the expected first-person view");
+            capture("18-jackalope-explicitly-reselected.png", "First person after explicit native Wardrobe re-selection; the same avatar fingerprint and local head rule persisted across reconnect");
+        });
+        waitStep("complete the actual-avatar server fixture", 10, () -> { disconnectExpected = true; command("finish"); });
+        waitStep("finish actual-avatar hosted checks", 15, ClientSmoke::finish);
+    }
+
+    private static void attackCapture(String filename, String description, double minimum, double maximum) {
+        add("request " + description, () -> settled(2) && RealAvatarFixture.attackActive(), () -> {
+            capture(filename, description);
+            captureCondition = () -> RealAvatarFixture.attackActive()
+                    && RealAvatarFixture.attackProgress() >= minimum && RealAvatarFixture.attackProgress() <= maximum;
+        });
     }
 
     private static void bind(KeyMapping mapping, int glfwKey) { mapping.setKey(InputConstants.Type.KEYSYM.getOrCreate(glfwKey)); }
@@ -373,6 +574,20 @@ public final class ClientSmoke {
     private static void unchangedTarget() { require(target().equals(baselineTarget), "Camera changed native crosshair target: " + target()); }
     private static double distance() { return mc().gameRenderer.getMainCamera().getPosition().distanceTo(mc().player.getEyePosition()); }
     private static double angleDifference(float a, float b) { return Math.abs(net.minecraft.util.Mth.wrapDegrees(a - b)); }
+    private static boolean disconnectedMenu() {
+        return mc().player == null && mc().getConnection() == null
+                && (mc().screen instanceof TitleScreen || mc().screen instanceof JoinMultiplayerScreen);
+    }
+    private static void shoulderFrame(boolean requireProjection) {
+        require(angleDifference(mc().gameRenderer.getMainCamera().getYRot(), mc().player.getYRot()) < .01,
+                "Shoulder collision or offset changed camera yaw");
+        require(Math.abs(mc().gameRenderer.getMainCamera().getXRot() - mc().player.getXRot()) < .01,
+                "Shoulder collision or offset changed camera pitch");
+        var aim = ShoulderAim.diagnostics();
+        if (requireProjection) require(aim.projected(), "Native picked target did not project: " + aim.fallback());
+        if (aim.projected()) require(aim.projectedX() >= 0 && aim.projectedX() <= aim.guiWidth()
+                && aim.projectedY() >= 0 && aim.projectedY() <= aim.guiHeight(), "Projected native reticle escaped the viewport");
+    }
     private static void collisionSafe() {
         Vec3 eye = mc().player.getEyePosition(), camera = mc().gameRenderer.getMainCamera().getPosition();
         var hit = mc().level.clip(new ClipContext(eye, camera, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc().player));
@@ -400,7 +615,7 @@ public final class ClientSmoke {
     }
     private static void capture(String name, String scope) {
         if (captureName != null) throw new IllegalStateException("Previous capture is still pending");
-        captureName = name; captureScope = scope; captureAfter = frames + 3;
+        captureName = name; captureScope = scope; captureAfter = frames + 3; captureCondition = () -> true;
     }
     private static Map<String, Object> state() {
         Map<String, Object> state = new LinkedHashMap<>();
@@ -410,6 +625,7 @@ public final class ClientSmoke {
         state.put("serverCap", ClientRuntime.serverCap().isPresent() ? ClientRuntime.serverCap().getAsDouble() : null);
         state.put("diagnostics", String.valueOf(ClientRuntime.diagnostics()));
         state.put("alignShoulderCrosshair", ClientRuntime.config().alignShoulderCrosshair);
+        state.put("nativeCrosshairProjection", ShoulderAim.diagnostics());
         if (mc().player != null) {
             Vec3 c = mc().gameRenderer.getMainCamera().getPosition();
             Vec3 eye = mc().player.getEyePosition();
@@ -417,7 +633,11 @@ public final class ClientSmoke {
             state.put("cameraYaw", mc().gameRenderer.getMainCamera().getYRot()); state.put("cameraPitch", mc().gameRenderer.getMainCamera().getXRot());
             state.put("playerYaw", mc().player.getYRot()); state.put("playerPitch", mc().player.getXRot()); state.put("distance", distance()); state.put("nativeTarget", target());
             state.put("usingItem", mc().player.isUsingItem()); state.put("vanillaSwinging", mc().player.swinging);
-            if (integrations) { state.put("figuraFilteredParts", FiguraFixture.filteredCount()); state.put("figuraHookInvocations", FiguraFixture.hookCount()); state.put("betterCombatAttackActive", FiguraFixture.attackActive()); }
+            if (realAvatar) {
+                state.put("figuraFilteredParts", RealAvatarFixture.filteredCount()); state.put("figuraHookInvocations", RealAvatarFixture.hookCount());
+                state.put("betterCombatAttackActive", RealAvatarFixture.attackActive()); state.put("betterCombatAttackState", RealAvatarFixture.attackState());
+                state.put("authoredHeadPath", RealAvatarFixture.selectedHeadPath()); state.put("avatarNativeVisibility", RealAvatarFixture.visibility());
+            } else if (integrations) { state.put("figuraFilteredParts", FiguraFixture.filteredCount()); state.put("figuraHookInvocations", FiguraFixture.hookCount()); state.put("betterCombatAttackActive", FiguraFixture.attackActive()); }
         }
         return state;
     }

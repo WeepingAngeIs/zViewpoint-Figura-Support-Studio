@@ -39,6 +39,8 @@ def main():
     docs = OUTPUT / 'documentation'; docs.mkdir(exist_ok=True)
     for source in [ROOT / 'README.md', *(ROOT / 'docs').glob('*.md')]:
         if source.is_file(): shutil.copy2(source, docs / source.name)
+    avatar_notice = ROOT / 'fixtures/avatar/README.md'
+    if avatar_notice.is_file(): shutil.copy2(avatar_notice, docs / 'AVATAR_FIXTURE.md')
     outcomes = []
     captures = []
     for scenario in sorted((OUTPUT / 'scenarios').glob('*')):
@@ -50,6 +52,7 @@ def main():
         outcome['serverStatus'] = server.get('status') if server else 'NOT_RUN_OR_INCOMPLETE'
         outcome['clientJarVerified'] = bool(client and client.get('loadedArtifact', {}).get('sha256') in {j['sha256'] for j in jars}
                                          and client.get('loadedArtifact', {}).get('verified') is True)
+        outcome['avatarEvidence'] = (client or {}).get('avatarFixture')
         for entry in (client or {}).get('screenshots', []):
             source = scenario / 'client/evidence' / entry['filename']
             if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest() != entry['sha256']:
@@ -61,11 +64,14 @@ def main():
     report = {'commit': os.environ.get('GITHUB_SHA'), 'branch': os.environ.get('GITHUB_REF_NAME'), 'run': run,
               'runAttempt': os.environ.get('GITHUB_RUN_ATTEMPT'), 'target': {'minecraft': '1.21.1', 'neoforge': '21.1.249', 'javaMajor': 21},
               'jars': jars, 'runtimeOutcomes': outcomes, 'originalCaptures': captures,
-              'scope': 'Actual packaged Studio JAR through NeoForge development launcher, excluded separate test driver, synthetic localhost world and original synthetic Figura avatar. Standard free GitHub-hosted runner only.',
+              'scope': 'Actual packaged Studio JAR through the NeoForge development launcher with an excluded separate test driver and disposable localhost world. Three distinct scenarios: missing optional integrations/no server companion; exact installed integrations with an original synthetic occlusion avatar; exact integrations with the unchanged user-authorized Jackalope Purple avatar loaded through native Figura Wardrobe input. Standard free GitHub-hosted runner only.',
               'limitations': ['Not a full Unyielding runtime or current physical client-file audit.',
-                              'No player accounts, actual user avatars, live/TEST profile or world data are used.',
+                              'Only the expressly authorized Jackalope Purple archive is used from the user. No player accounts, existing live/TEST profiles, world or player files are used.',
                               'A screenshot proves its named frame and scenario; it is not a screenshot of any headless test.',
-                              'Default crosshair convergence is tested separately from strict no-rotation collision checks with that configurable option disabled.',
+                              'Collision tests retain default native-target reticle projection and assert fixed camera/player rotation. Captured-frame projection diagnostics identify fallback cases.',
+                              'The synthetic avatar deliberately overlaps vanilla geometry and is an occlusion fixture, not an authored appearance reference. Jackalope retains its own render-context-dependent Lua visibility; a redundant selected rule is reported instead of forcing hidden geometry visible.',
+                              'Active attack phase captures can come from different successive physical held-input attacks; native attack activity and keyframe progress are recorded for each actual frame.',
+                              'Exact Figura clears its local avatar selection on disconnect. The real-avatar scenario records that native behavior and cap reconnection first, then explicitly reselects the same avatar through Wardrobe to test local rule persistence; Studio does not add automatic avatar reload.',
                               'Other-client avatar visibility is checked through unchanged model visibility state and local third-person rendering; no real remote account/avatar backend is exercised.']}
     (OUTPUT / 'provenance.json').write_text(json.dumps(report, indent=2) + '\n')
     lines = ['# Viewpoint Studio hosted evidence', '', f'- Run: {run}', f'- Commit: `{report["commit"]}`', '',

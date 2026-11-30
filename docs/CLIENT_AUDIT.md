@@ -4,7 +4,7 @@
 
 The reviewed pack inputs are Cobblemon Unyielding 1.0.14 and 1.0.15 export manifests/configuration and a supplied November 28, 2026 client startup log. Both manifests target Minecraft 1.21.1 / NeoForge 21.1.249. The live server target supplied in the build order remains authoritative: Minecraft 1.21.1 / NeoForge 21.1.249 / Java 21.
 
-These are **supplied client evidence**, not a fresh inventory of the user's currently running client. The read-only Stella bridge exposes server diagnostics, not client folders or settings. No live or TEST profile was changed. Public artifacts at exact CurseForge file IDs were downloaded only for static inspection, and checksums were verified. The supplied Figura and Figura/Better Combat bridge JARs also match those public pins byte for byte. The user's avatar and logs have not been included in the source repository or test fixture.
+These are **supplied client evidence**, not a fresh inventory of the user's currently running client. The read-only Stella bridge exposes server diagnostics, not client folders or settings. No live or TEST profile was changed. Public artifacts at exact CurseForge file IDs were downloaded only for static inspection, and checksums were verified. The supplied Figura and Figura/Better Combat bridge JARs also match those public pins byte for byte. The historical private avatar and supplied logs remain outside the source repository. The separately uploaded Jackalope Purple avatar has explicit permission for public hosted testing, as described below.
 
 ## Verified camera and integration inventory
 
@@ -74,9 +74,17 @@ The related animation/camera pins listed above are unchanged between the supplie
 
 ## Historical bespoke avatar fix
 
-A historical private avatar archive `Chirie-BetterCombat-FirstPerson-Fix-v2.zip` was inspected. It is an avatar Lua edit, not a mod JAR. Its render handler hides the avatar's `whole` branch during first-person world rendering while a screen is not open, and keeps a separate `RightArm` branch hidden. Current activation is unknown. No avatar or Lua files are included in the supplied pack export.
+A historical, separately supplied private avatar archive was inspected. Its bespoke first-person fix is an avatar Lua edit, not a mod JAR. It deliberately hides body geometry in first person, so an added local body pass cannot be assumed to make that geometry visible. Current activation is unknown. The archive name, private model structure and source remain outside the public repository. No avatar or Lua files are included in the supplied pack export.
 
-Studio must not silently override an avatar script that deliberately hides geometry, change the author's permanent visibility flags, or publish the private avatar as a test asset. Use an original, minimal fixture avatar for public hosted captures and name that scope. Avatar-specific integration still needs a later test with the user's currently active avatar, which was not established by the available evidence.
+Studio must not silently override an avatar script that deliberately hides geometry, change the author's permanent visibility flags, or publish the historical private avatar as a test asset. The original minimal fixture remains useful for an isolated obstruction test. It cannot establish the behavior of an arbitrary scripted avatar.
+
+## Explicitly authorized Jackalope test avatar
+
+During this build, Anya uploaded **Jackalope Purple.zip**, asked that it be used as the Figura test model, and explicitly authorized its use on public GitHub. The unchanged archive is recorded in [the test-asset provenance](../fixtures/avatar/README.md), SHA-256 `942033ac82cf7d3a8606f332a5baf2a4a93b00ebcfda618aebbc90440c543271`. It is separate from the historical private archive above and is not included in the production mod JAR.
+
+The avatar contains two Blockbench models, textures, eighteen animations per model, and its own Figura scripts. Its scripts switch between world arms and dedicated first-person arms, hide the vanilla player/armor/elytra model, and use SquAPI to alter head parenting and visibility by render context. Studio must load these original scripts and respect their context-dependent visibility. Comparing all native visibility flags across different render contexts would be an invalid test; the relevant comparison is the same context with Studio's local filter disabled or enabled.
+
+This supplied avatar now has a dedicated hosted verification scenario. It is not evidence that this is the avatar currently selected on the live client, and its result is distinct from the original synthetic obstruction fixture.
 
 ## Conservative swap and rollback policy
 
@@ -87,6 +95,6 @@ A future authorized swap should first preserve the exact old JARs and configs, i
 ## Remaining gaps
 
 - No fresh physical-client inventory or active options.txt was available; pack defaults and a November 28 log are the source of settings/filename facts.
-- No verified active avatar selection, current avatar Lua, shaders/resource-pack combination, or controller hardware session was available.
+- The uploaded Jackalope avatar is available for testing, but no verified live-client avatar selection, shaders/resource-pack combination, or controller hardware session was available.
 - Static metadata and declared dependencies do not prove runtime parity. SSR's decoupled aiming, overhead mode and broad optional aim integrations need explicit replacement tests before any full-equivalence claim.
-- Public hosted test captures from an original fixture avatar establish only their named scenario, not the user's private avatar appearance or complete live pack.
+- Public hosted test captures establish only their named synthetic or authorized Jackalope scenario, not the historical private avatar or complete live pack.

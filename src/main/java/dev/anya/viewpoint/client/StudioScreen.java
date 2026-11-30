@@ -34,8 +34,8 @@ public final class StudioScreen extends Screen {
         rows.add(y -> slider(y, "Shoulder height", c.verticalOffset, -1.5, 1.5, value -> c.verticalOffset = value, "Vertical offset in blocks. Ceiling collision remains active."));
         rows.add(y -> slider(y, "Zoom smoothing", c.transitionSeconds, 0, 0.8, value -> c.transitionSeconds = value, "0 is immediate; larger values smooth zoom and camera return. Walls always tuck in immediately."));
         rows.add(y -> button(y, "Shoulder: " + (c.rightShoulder ? "Right" : "Left"), () -> { c.rightShoulder = !c.rightShoulder; ClientRuntime.save(); rebuildWidgets(); }));
-        rows.add(y -> toggle(y, "Align shoulder crosshair", c.alignShoulderCrosshair, value -> c.alignShoulderCrosshair = value,
-                "Point the rendered shoulder view at the existing picked target. Does not change reach or select targets."));
+        rows.add(y -> toggle(y, "Project shoulder crosshair", c.alignShoulderCrosshair, value -> c.alignShoulderCrosshair = value,
+                "Place your existing crosshair over the native picked point while keeping camera direction steady. Off keeps it centered. Target selection and reach stay unchanged."));
         rows.add(y -> button(y, "Configure perspective cycle", () -> minecraft.setScreen(new CycleScreen(this))));
         rows.add(y -> button(y, "Figura: choose hidden parts", () -> minecraft.setScreen(new FiguraScreen(this))));
         rows.add(y -> button(y, "Assign Studio controls", () -> minecraft.setScreen(new KeyBindsScreen(this, minecraft.options))));
