@@ -71,7 +71,7 @@ def main():
                               'Collision tests retain default native-target reticle projection and assert fixed camera/player rotation. Captured-frame projection diagnostics identify fallback cases.',
                               'The synthetic avatar deliberately overlaps vanilla geometry and is an occlusion fixture, not an authored appearance reference. Jackalope retains its own render-context-dependent Lua visibility; a redundant selected rule is reported instead of forcing hidden geometry visible.',
                               'Active attack phase captures can come from different successive physical held-input attacks; native attack activity and keyframe progress are recorded for each actual frame.',
-                              'Exact Figura clears its local avatar selection on disconnect. The real-avatar scenario records that native behavior and cap reconnection first, then explicitly reselects the same avatar through Wardrobe to test local rule persistence; Studio does not add automatic avatar reload.',
+                              'The real-avatar scenario records native Figura state after cap reconnection and before any explicit Wardrobe re-selection, then clicks the same avatar to test local rule persistence. Studio does not add automatic avatar reload.',
                               'Other-client avatar visibility is checked through unchanged model visibility state and local third-person rendering; no real remote account/avatar backend is exercised.']}
     (OUTPUT / 'provenance.json').write_text(json.dumps(report, indent=2) + '\n')
     lines = ['# Viewpoint Studio hosted evidence', '', f'- Run: {run}', f'- Commit: `{report["commit"]}`', '',

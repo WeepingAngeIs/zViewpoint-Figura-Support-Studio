@@ -41,6 +41,9 @@ public final class RealAvatarFixture {
     private static String headPath = "";
     private static String failure = "";
     private static boolean selectedThroughUi;
+    private static Object avatarBeforeClick;
+    private static boolean startedWithAvatar, startedWithMatchingLoaderPath, replacedAfterClick;
+    private static int selectionGeneration;
     private static int readyPolls, clickAttempts;
     private static Field attackStackField;
 
@@ -51,8 +54,11 @@ public final class RealAvatarFixture {
         // An explicit second call is a new, disclosed player selection after reconnect.
         // Ordinary queries never restore an avatar that Figura has unloaded.
         selectedThroughUi = false;
+        avatarBeforeClick = null;
+        replacedAfterClick = false;
         readyPolls = 0;
         clickAttempts = 0;
+        selectionGeneration++;
         try {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) throw new IllegalStateException("No player for native Figura selection");
@@ -66,6 +72,10 @@ public final class RealAvatarFixture {
             if (archiveProperty.isBlank()) throw new IllegalStateException("Missing hosted avatarZip property");
             extractVerified(Path.of(archiveProperty), directory);
             selectedFolder = directory.resolve("Jackalope").toAbsolutePath().normalize();
+            startedWithAvatar = get() != null;
+            Path priorPath = (Path) loaderClass.getMethod("getLastLoadedPath").invoke(null);
+            startedWithMatchingLoaderPath = priorPath != null
+                    && priorPath.toAbsolutePath().normalize().equals(selectedFolder);
             fetcher.getMethod("loadAvatars").invoke(null);
             Screen wardrobe = (Screen) Class.forName("org.figuramc.figura.gui.screens.WardrobeScreen")
                     .getConstructor(Screen.class).newInstance((Object) null);
@@ -83,9 +93,15 @@ public final class RealAvatarFixture {
             readyPolls++;
             if (!selectedThroughUi) {
                 Path loadedPath = (Path) loaderClass.getMethod("getLastLoadedPath").invoke(null);
-                if (loadedPath != null && loadedPath.toAbsolutePath().normalize().equals(selectedFolder)) {
-                    if (clickAttempts == 0) throw new IllegalStateException("Avatar loaded without the Wardrobe click");
+                Object current = get();
+                // The actual runtime may retain a local-loader path across this
+                // disconnect route. A pre-existing path is not proof of a click.
+                // Figura's native callback creates a new Avatar, so require both
+                // physical input and that observed replacement before accepting it.
+                if (clickAttempts > 0 && current != null && current != avatarBeforeClick
+                        && loadedPath != null && loadedPath.toAbsolutePath().normalize().equals(selectedFolder)) {
                     selectedThroughUi = true;
+                    replacedAfterClick = true;
                 } else {
                     Screen screen = Minecraft.getInstance().screen;
                     if (screen == null || !screen.getClass().getName().endsWith(".WardrobeScreen"))
@@ -96,6 +112,9 @@ public final class RealAvatarFixture {
                         AbstractWidget button = findAvatarButton(screen, 0);
                         if (button != null) {
                             PhysicalInput.focus();
+                            // Sample at the actual input boundary: opening Wardrobe
+                            // may have caused unrelated native loading beforehand.
+                            avatarBeforeClick = get();
                             PhysicalInput.click(button);
                             clickAttempts++;
                         }
@@ -200,6 +219,10 @@ public final class RealAvatarFixture {
         data.put("archiveSha256", ARCHIVE_SHA256);
         data.put("sourceFilesSha256", new LinkedHashMap<>(SOURCE_FILES));
         data.put("selectedThroughNativeWardrobe", selectedThroughUi);
+        data.put("explicitSelectionGeneration", selectionGeneration);
+        data.put("selectionStartedWithAvatar", startedWithAvatar);
+        data.put("selectionStartedWithMatchingLoaderPath", startedWithMatchingLoaderPath);
+        data.put("nativeAvatarReplacedAfterClick", replacedAfterClick);
         data.put("wardrobeClickAttempts", clickAttempts);
         data.put("error", failure);
         data.put("avatarContentHash", FiguraSupport.currentAvatarKey());
@@ -213,7 +236,7 @@ public final class RealAvatarFixture {
         data.put("scriptVisibilityNote", "Original SquAPI and lib_applies scripts intentionally change body/head/arm visibility by render context; cross-context equality is not a valid assertion.");
         Object avatar = get();
         data.put("loadedAvatarPresent", avatar != null);
-        data.put("disconnectBehavior", "Figura 0.1.6 clears local avatars on disconnect; this fixture never silently reloads or reselects after leaving.");
+        data.put("disconnectBehavior", "Native Figura presence is recorded after leaving and reconnecting; this fixture only reselects when the driver explicitly opens Wardrobe and clicks again.");
         if (avatar != null) {
             try {
                 requireHealthy(avatar);

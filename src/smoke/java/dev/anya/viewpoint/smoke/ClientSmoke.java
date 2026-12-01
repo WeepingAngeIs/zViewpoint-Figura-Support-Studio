@@ -529,15 +529,15 @@ public final class ClientSmoke {
         add("verify actual-avatar reconnect policy", () -> mc().player != null && mc().level != null && settled(60), () -> {
             disconnectExpected = false; expectPolicy(); command("scene open");
             REPORT.put("avatarAfterReconnect", RealAvatarFixture.describe());
-            check("actual-avatar-reconnect", "The player left through the native pause menu, the prior cap cleared, and the next real connection received the server maximum again. Exact Figura clears local avatar selection on disconnect; this separate cap test does not silently reselect it.");
+            check("actual-avatar-reconnect", "The player left through the native pause menu, the prior cap cleared, and the next real connection received the server maximum again. Native Figura avatar state is recorded before any explicit re-selection; the camera/cap test does not silently reload it.");
         });
-        waitStep("capture the real avatar reconnect", 45, () -> capture("17-jackalope-reconnected.png", "Reconnected camera/cap session; exact Figura's native local-avatar unload behavior is recorded separately from the prior Jackalope captures"));
+        waitStep("capture the real avatar reconnect", 45, () -> capture("17-jackalope-reconnected.png", "Reconnected camera/cap session with native Figura load state recorded before the explicit Wardrobe re-selection test"));
         waitStep("explicitly reopen native Wardrobe after reconnect", 8, RealAvatarFixture::begin);
         add("verify manual avatar re-selection retains its local rule", () -> settled(20) && RealAvatarFixture.ready(), () -> {
             require(realAvatarKey.equals(FiguraSupport.currentAvatarKey()), "Unchanged reselected avatar did not retain its content fingerprint");
             require(FiguraSupport.isExplicitlyHidden(RealAvatarFixture.selectedHeadPath()), "Per-avatar head rule did not survive native unload and manual re-selection");
             REPORT.put("avatarAfterExplicitReselection", RealAvatarFixture.describe());
-            check("explicit-avatar-reselection-persistence", "After separately recording Figura's native unload, the fixture explicitly reopened Wardrobe and clicked the same original avatar. Its fingerprint and selected head rule persisted. This is a disclosed player action, not automatic reload behavior added by Studio.");
+            check("explicit-avatar-reselection-persistence", "After separately recording native post-reconnect avatar state, the fixture explicitly reopened Wardrobe and clicked the same original avatar. Its fingerprint and selected head rule persisted. This is a disclosed player action, not automatic reload behavior added by Studio.");
             RealAvatarFixture.closeWardrobe();
         });
         add("capture the explicitly reselected avatar", () -> mc().screen == null && settled(35), () -> {
