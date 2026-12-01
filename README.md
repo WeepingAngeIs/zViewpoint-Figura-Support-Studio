@@ -18,6 +18,8 @@ The Figura settings screen lists the loaded avatar's model branches. Hide head g
 
 Missing Figura leaves ordinary camera use available. Unsupported Figura/render signatures disable its filter and defer camera ownership. A supported avatar's scripted camera is also respected. Detected competing distance-camera mods pause Studio controls rather than stack transforms: Shoulder Surfing, Zume, First Person Model, Real Camera and Better Third Person.
 
+**Jackalope Purple:** optional body rendering is off by default. Before enabling it for the supplied avatar, search `model/whole/body/head` in the per-avatar editor and hide that single authored branch. Its script retags the broad head as `None`, so the generic Head-tag rule alone is insufficient. This is a local saved preference; the test profile is not embedded in the JAR. See [the verified avatar findings and operating notes](docs/VERIFICATION.md).
+
 ## Optional server companion
 
 The same JAR can run on a dedicated server; ordinary local camera use does not require it. In the world's `serverconfig/viewpointstudio-server.toml`:
@@ -32,7 +34,9 @@ The server sends only to clients advertising Studio's optional channel. The limi
 
 ## Verification and pack scope
 
-All builds and game tests run on standard free GitHub-hosted Ubuntu Actions. The smoke harness is a separate **test source set**, not part of the distributed JAR. It verifies the loaded production mod's physical JAR path and SHA-256 before driving native player inputs. Original screenshots, structured assertions, runtime mod lists, logs and provenance are consolidated into one run-specific evidence artifact. No private avatars, credentials, player saves or whole pack archives are published.
+**[Hosted run 46541752203](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203) passed:** 30 unit tests, three real client/server scenarios and 70 original framebuffer captures. The scenarios cover missing integrations/no companion, exact integrations with a synthetic obstruction, and the unchanged authorized Jackalope avatar. The verified JAR is 82,710 bytes, SHA-256 `fb5c9ab93f78582969bbdf6e2004bbde078b8500ca8f8609e8f7f8abc467dd46`. The [named evidence artifact](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203/artifacts/15436164018) contains the exact JAR, original screenshots, reports, logs and provenance. Read [the final verification report and limits](docs/VERIFICATION.md).
+
+All builds and game tests ran on standard free GitHub-hosted Ubuntu Actions. The smoke harness is a separate **test source set**, not part of the distributed JAR. It verifies the loaded production mod's physical JAR path and SHA-256 before driving native player inputs. Only the expressly authorized Jackalope avatar is published as test data; the historical private avatar, credentials, player saves and whole pack archives remain outside the repository.
 
 The client audit uses the supplied Unyielding 1.0.15 export and a November 28 startup log; this is **not a fresh current-client inventory**. Read [the audit and conservative swap/rollback notes](docs/CLIENT_AUDIT.md). Camera replacement remains conditional on actual pack runtime verification. No live/TEST profile is modified, no upstream mod is upgraded, and no default-branch merge or release is part of this branch.
 
