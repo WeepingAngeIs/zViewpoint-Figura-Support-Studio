@@ -35,7 +35,7 @@ jobs:
               output.write('reuse_run=' + str(reuse.get('runId', '')) + '\n')
               output.write('reuse_name=' + reuse.get('artifactName', '') + '\n')
           PY
-      - name: Reuse passing follow-up scenarios without relaunching them
+      - name: Retain completed follow-up evidence without relaunching it
         if: steps.scope.outputs.followup == 'true' && steps.scope.outputs.reuse_run != ''
         uses: actions/download-artifact@v4
         with:

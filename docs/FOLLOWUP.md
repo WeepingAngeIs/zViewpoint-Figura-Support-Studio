@@ -53,7 +53,9 @@ The corrected fixture registers exactly one selected driver, counts native
 nodes directly, and compares an indexed visibility map that preserves all
 repeated names. Native fatal crash reports now stop a scenario promptly instead
 of waiting for the launcher's error screen. Individual passing cases can be
-reused with original run/commit and PNG hashes; no failed case is eligible.
+reused with original run/commit and PNG hashes. A completed known collision
+failure can be retained separately as diagnostic evidence, with its FAIL status
+and incomplete server completion unchanged; it is never eligible as a pass.
 
 Run [46843136427](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46843136427)
 confirmed those two fixes: all seven clients loaded the unchanged 571-part
@@ -71,6 +73,38 @@ asserting safety. That assertion remains required; matching an unsafe control
 would not establish safe collision. Other native-owner controls and attack
 captures run before this diagnostic, so a wall failure does not erase their
 separate observations.
+
+Visual review of the 31 retained frames identified a further fixture problem:
+assigning SSR's swap to `L` also opened vanilla Advancements. The subsequent
+wall assertion used an obscured/frozen gameplay view, so it does not establish
+native-owner wall clipping. The corrected driver uses `F6` for that native
+action and `F7`/`F8` for Zume distance adjustment, asserts that its assigned
+registered bindings are unique, and rejects unexpected menus in gameplay
+captures. Reused passing cases must also contain no unexpected menu frames.
+
+Run [46845481311](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46845481311)
+passed the standalone active-combat case, with 17 original frames. Every F5
+transition retained the same active native animation instance and held attack
+binding. Front and both shoulder views have early/middle/late captures; the
+first-person filter count did not increase in third-person combat. This case is
+reused without another launch.
+
+The same run completed the Zume control/present comparisons through native F5,
+0.5-to-15-block distance zoom, 18.25-degree rendered FOV zoom, native attacks,
+paused Studio input and all 571 visibility entries. The nine static comparisons
+match. Both clients then failed the strict wall test: the actual gameplay camera
+center is at z=-1.006651878 with the solid wall's near face at z=-1.0, and the
+0.075-block radius volume overlaps the wall. These are retained as diagnostic
+failures, not safe-collision passes. Their servers were terminated after the
+client failure, so server completion is not claimed. Repeating their completed
+controls would add no useful evidence.
+
+Only the four SSR/combined cases are relaunched with the corrected unique
+bindings, because the earlier opposite-shoulder frames contained Advancements
+and later side signs differed. The comparison now reports camera-behavior
+matching separately from collision safety. A matching unsafe native control
+keeps the overall acceptance gate failed. Production camera code and all
+retained original camera behavior remain unchanged.
 
 Until a hosted run and visual inspection complete, these are pending checks.
 Success would establish coexistence/deferral for the named cases, not permission

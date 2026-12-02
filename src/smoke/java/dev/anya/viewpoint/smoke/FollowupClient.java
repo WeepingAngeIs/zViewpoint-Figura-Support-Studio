@@ -94,6 +94,8 @@ public final class FollowupClient {
         if (!initialized || finished || captureName == null || frames < captureAfter) return;
         try {
             if (!captureCondition.getAsBoolean()) return;
+            if (!captureName.contains("wardrobe") && !captureName.contains("settings"))
+                require(mc().screen == null, "A gameplay capture was blocked by an unexpected screen: " + mc().screen);
             Path file = output().resolve("screenshots").resolve(captureName);
             Files.createDirectories(file.getParent());
             try (NativeImage pixels = Screenshot.takeScreenshot(mc().getMainRenderTarget())) { pixels.writeToFile(file); }
@@ -143,12 +145,13 @@ public final class FollowupClient {
                 bind(ClientKeys.ZOOM_IN, GLFW.GLFW_KEY_J); bind(ClientKeys.ZOOM_OUT, GLFW.GLFW_KEY_K);
                 bind(ClientKeys.SWAP_SHOULDER, GLFW.GLFW_KEY_H); bind(ClientKeys.SETTINGS, GLFW.GLFW_KEY_O);
             }
-            if (ssr) bindNamed("key.shouldersurfing.swap_shoulder", GLFW.GLFW_KEY_L);
+            if (ssr) bindNamed("key.shouldersurfing.swap_shoulder", GLFW.GLFW_KEY_F6);
             if (zume) {
-                bindNamed("zume.zoom", GLFW.GLFW_KEY_U); bindNamed("zume.zoom_in", GLFW.GLFW_KEY_B);
-                bindNamed("zume.zoom_out", GLFW.GLFW_KEY_V);
+                bindNamed("zume.zoom", GLFW.GLFW_KEY_U);
+                bindNamed("zume.zoom_in", GLFW.GLFW_KEY_F7); bindNamed("zume.zoom_out", GLFW.GLFW_KEY_F8);
             }
-            KeyMapping.resetMapping(); mc().options.pauseOnLostFocus = false; mc().options.joinedFirstServer = true;
+            KeyMapping.resetMapping(); requireUniqueFixtureBindings();
+            mc().options.pauseOnLostFocus = false; mc().options.joinedFirstServer = true;
             mc().getTutorial().setStep(TutorialSteps.NONE); mc().options.guiScale().set(2); mc().resizeDisplay();
             REPORT.put("fixtureBindings", bindings());
             ServerData data = new ServerData("Disposable Studio follow-up", "127.0.0.1:25565", ServerData.Type.OTHER);
@@ -239,13 +242,13 @@ public final class FollowupClient {
             check("paused-studio-input", "Studio-only key presses left the native owner camera stable and, when present, Studio settings unchanged.");
         });
         if (ssr) {
-            waitStep("use exact SSR native shoulder swap", 5, () -> PhysicalInput.key("l"));
+            waitStep("use exact SSR native shoulder swap", 5, () -> PhysicalInput.key("F6"));
             waitStep("capture native SSR swapped shoulder", 45, () -> {
                 verifyDeferred(); require((camera().x - mc().player.getEyePosition().x) * (quietCamera.x - mc().player.getEyePosition().x) < 0,
                         "The exact SSR shoulder key did not change sides");
                 capture("04-owner-opposite-shoulder.png", "Exact SSR native shoulder key, with its required Camera Fixes addon retained");
             });
-            waitStep("restore exact SSR shoulder with its key", 5, () -> PhysicalInput.key("l"));
+            waitStep("restore exact SSR shoulder with its key", 5, () -> PhysicalInput.key("F6"));
             waitStep("settle restored native owner", 45, FollowupClient::verifyDeferred);
         }
         if (zume) {
@@ -253,15 +256,15 @@ public final class FollowupClient {
             // one blocked client tick can never be observed by that poller.
             waitStep("press native Zume third-person toggle", 5, () -> { ownerDistance = distance(); PhysicalInput.down("u"); });
             waitStep("release native Zume toggle after rendered frames", 4, () -> PhysicalInput.up("u"));
-            waitStep("hold native Zume zoom out", 20, () -> { require(zumeActive(), "Native Zume toggle did not activate"); PhysicalInput.down("v"); });
-            waitStep("release native Zume zoom out", 55, () -> PhysicalInput.up("v"));
+            waitStep("hold native Zume zoom out", 20, () -> { require(zumeActive(), "Native Zume toggle did not activate"); PhysicalInput.down("F8"); });
+            waitStep("release native Zume zoom out", 55, () -> PhysicalInput.up("F8"));
             waitStep("capture native Zume wide distance", 35, () -> {
                 verifyDeferred(); require(zumeActive(), "Zume toggle did not remain active after key release");
                 if (!ssr) require(distance() > ownerDistance + .5, "Exact Zume zoom-out did not increase native camera distance");
                 capture("05-owner-zume-wide.png", "Exact Zume distance zoom through its native toggle and zoom-out keys");
             });
-            waitStep("hold native Zume zoom in", 5, () -> PhysicalInput.down("b"));
-            waitStep("release native Zume zoom in", 55, () -> PhysicalInput.up("b"));
+            waitStep("hold native Zume zoom in", 5, () -> PhysicalInput.down("F7"));
+            waitStep("release native Zume zoom in", 55, () -> PhysicalInput.up("F7"));
             waitStep("capture native Zume close distance", 35, () -> {
                 verifyDeferred(); if (!ssr) require(distance() < 2, "Exact Zume close zoom did not approach the player");
                 capture("06-owner-zume-close.png", "Exact Zume native close zoom; Studio remains absent or paused");
@@ -384,6 +387,7 @@ public final class FollowupClient {
     private static Map<String, Object> state() {
         Map<String, Object> s = new LinkedHashMap<>();
         s.put("studioPresent", studio); s.put("studioActive", studio && ClientRuntime.isActive());
+        s.put("screen", mc().screen == null ? "in-game" : mc().screen.getClass().getName());
         s.put("studioWarning", studio ? ClientRuntime.warning() : "Studio absent");
         s.put("cameraFixture", cameraSet); s.put("nativePerspective", nativePerspective());
         s.put("studioMode", studio ? ClientRuntime.mode().name() : null);
@@ -428,6 +432,15 @@ public final class FollowupClient {
     private static void bindNamed(String name, int code) {
         List<KeyMapping> found = java.util.Arrays.stream(mc().options.keyMappings).filter(key -> key.getName().equals(name)).toList();
         require(found.size() == 1, "Exact native key mapping not found: " + name); bind(found.getFirst(), code);
+    }
+    private static void requireUniqueFixtureBindings() {
+        for (KeyMapping key : mc().options.keyMappings) {
+            String name = key.getName();
+            if (!(name.contains("viewpoint") || name.startsWith("zume.") || name.equals("key.shouldersurfing.swap_shoulder")) || key.isUnbound()) continue;
+            List<String> matches = java.util.Arrays.stream(mc().options.keyMappings)
+                    .filter(other -> other.saveString().equals(key.saveString())).map(KeyMapping::getName).toList();
+            require(matches.size() == 1, "Disposable fixture key conflict for " + name + ": " + matches);
+        }
     }
     private static void command(String command) { mc().player.connection.sendCommand("viewpointprobe " + command); }
     private static Vec3 camera() { return mc().gameRenderer.getMainCamera().getPosition(); }
@@ -481,7 +494,7 @@ public final class FollowupClient {
     private static void fail(Throwable error) {
         if (finished) return; finished = true; captureName = null;
         try { REPORT.put("failureState", state()); } catch (Throwable ignored) { }
-        try { PhysicalInput.mouseUp(); PhysicalInput.up("j"); PhysicalInput.up("k"); PhysicalInput.up("u"); PhysicalInput.up("v"); PhysicalInput.up("b"); } catch (Throwable ignored) { }
+        try { PhysicalInput.mouseUp(); PhysicalInput.up("j"); PhysicalInput.up("k"); PhysicalInput.up("u"); PhysicalInput.up("F8"); PhysicalInput.up("F7"); } catch (Throwable ignored) { }
         error.printStackTrace(); try { write("FAIL", error.toString()); } catch (Exception ignored) { }
         mc().stop();
     }

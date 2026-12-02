@@ -8,5 +8,12 @@
   "bytes": 82710,
   "sha256": "fb5c9ab93f78582969bbdf6e2004bbde078b8500ca8f8609e8f7f8abc467dd46",
   "avatarSha256": "942033ac82cf7d3a8606f332a5baf2a4a93b00ebcfda618aebbc90440c543271",
-  "cameraCases": ["ssr", "zume", "combined"]
+  "cameraCases": ["ssr", "zume", "combined"],
+  "runScenarios": ["ssr-control", "ssr-studio", "combined-control", "combined-studio"],
+  "reuseFollowupEvidence": {
+    "runId": 46845481311,
+    "commit": "7e09a22bba7b694743f287581cd331ab4a0e3ce3",
+    "artifactName": "Viewpoint-Studio-evidence-46845481311-7e09a22bba7b694743f287581cd331ab4a0e3ce3",
+    "retainDiagnosticScenarios": ["zume-control", "zume-studio"]
+  }
 }

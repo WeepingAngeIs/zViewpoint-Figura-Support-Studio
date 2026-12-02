@@ -126,17 +126,30 @@ def run_scenario(name, camera, studio):
     return outcome
 
 
+def final_wall_failure(report):
+    """Recognize a completed strict safety failure, never promote it to a pass."""
+    if report.get('status') != 'FAIL' or report.get('lastStep') != 'assert captured native owner wall safety': return False
+    if 'Exact owner ' not in report.get('error', '') or 'wall' not in report.get('error', ''): return False
+    checks = {row['name']: row['status'] for row in report.get('checks', [])}
+    if any(checks.get(name) != 'PASS' for name in ('native-original-avatar', 'paused-studio-input', 'camera-owner-coexistence')): return False
+    frames = report.get('screenshots', [])
+    if not frames or frames[-1].get('filename') != 'screenshots/07-owner-wall.png' or frames[-1].get('screen') != 'in-game': return False
+    wall = frames[-1].get('cameraCollision', {})
+    return wall.get('lineClear') is False or wall.get('volumeClear') is False
+
+
 def compare_pair(camera):
     result = {'cameraFixture': camera, 'status': 'BLOCKED', 'comparisons': []}
     try:
         reports = [json.loads((OUTPUT / f'{camera}-{suffix}/client/evidence/client.json').read_text()) for suffix in ('control', 'studio')]
-        if any(report.get('status') != 'PASS' for report in reports):
-            raise RuntimeError('Both native clients must pass before coexistence equivalence is claimed')
+        if any(report.get('status') != 'PASS' and not final_wall_failure(report) for report in reports):
+            raise RuntimeError('Both native clients must complete their controls before observations can be compared')
         by_file = [{row['filename']: row for row in report['screenshots']} for report in reports]
         for filename, control in by_file[0].items():
             if 'wardrobe' in filename or 'active' in filename: continue
             with_studio = by_file[1][filename]
             errors = []
+            if control.get('screen') != 'in-game' or with_studio.get('screen') != 'in-game': errors.append('unexpectedScreen')
             for key in ('nativePerspective', 'cameraType', 'zumeActive', 'nativeTarget', 'fovOption',
                         'blockInteractionRange', 'entityInteractionRange', 'avatarNativeVisibility'):
                 if control[key] != with_studio[key]: errors.append(key)
@@ -149,7 +162,13 @@ def compare_pair(camera):
                                           'controlRunId': reports[0]['runId'], 'withStudioRunId': reports[1]['runId'],
                                           'controlCamera': control['camera'], 'withStudioCamera': with_studio['camera']})
         if not result['comparisons']: raise RuntimeError('No paired original frames')
-        result['status'] = 'PASS' if all(row['status'] == 'PASS' for row in result['comparisons']) else 'FAIL'
+        result['cameraBehaviorComparison'] = 'MATCH' if all(row['status'] == 'PASS' for row in result['comparisons']) else 'DIFFERENT'
+        wall_frames = [frames['screenshots/07-owner-wall.png'] for frames in by_file]
+        result['wallSafety'] = [{'sourceRunId': report['runId'], 'camera': frame['camera'], 'eye': frame['eye'],
+                                **frame['cameraCollision']} for report, frame in zip(reports, wall_frames)]
+        unsafe = any(row['lineClear'] is not True or row['volumeClear'] is not True for row in result['wallSafety'])
+        result['status'] = ('FAIL' if result['cameraBehaviorComparison'] != 'MATCH' else 'BLOCKED_COLLISION' if unsafe else 'PASS')
+        if unsafe: result['safetyGap'] = 'Strict native-owner collision safety failed. Matching the absent-Studio control does not clear this failure or authorize removal.'
     except Exception as error: result['error'] = str(error)
     result['scope'] = ('Same exact owner/dependency JARs and camera settings, absent/present Studio clients in separate disposable worlds. '
                        'Camera/eye tolerance 0.03 blocks; rotation/rendered FOV tolerance 0.05 degrees. Native perspective, target, reach, '
@@ -162,8 +181,23 @@ def reuse_scenario(name, camera, studio):
     if not reuse: raise RuntimeError('No exact prior evidence was supplied for ' + name)
     source = ROOT / 'build/reused-followup/scenarios' / name
     outcome = json.loads((source / 'outcome.json').read_text())
-    if outcome.get('status') != 'PASS': raise RuntimeError('Refusing to reuse a non-passing scenario: ' + name)
-    report = check_report(source / 'client/evidence/client.json', PLAN['sha256'], absent=not studio)
+    diagnostic = name in reuse.get('retainDiagnosticScenarios', [])
+    if diagnostic:
+        report = json.loads((source / 'client/evidence/client.json').read_text())
+        if outcome.get('status') != 'FAIL' or not final_wall_failure(report):
+            raise RuntimeError('Expected a completed strict wall failure, not incomplete or unrelated failed evidence: ' + name)
+        artifact = report.get('loadedArtifact', {})
+        if artifact.get('verified') is not True or (artifact.get('sha256') != PLAN['sha256'] if studio else artifact.get('absenceByDesign') is not True):
+            raise RuntimeError('Diagnostic evidence does not identify the exact candidate or its deliberate absence')
+        server = json.loads((source / 'server/evidence/server.json').read_text())
+        if server.get('status') != 'RUNNING' or server.get('joins', 0) < 1 or server.get('loadedArtifact', {}).get('absenceByDesign') is not True:
+            raise RuntimeError('Diagnostic evidence did not retain the actual joined no-companion server')
+        outcome['diagnosticOnly'] = True
+        outcome['retainedFailureScope'] = 'Original strict wall failure retained as FAIL; server was terminated after the client failure and is not a passing server completion.'
+    else:
+        if outcome.get('status') != 'PASS': raise RuntimeError('Refusing to reuse a non-passing scenario as acceptance: ' + name)
+        report = check_report(source / 'client/evidence/client.json', PLAN['sha256'], absent=not studio)
+        check_report(source / 'server/evidence/server.json', PLAN['sha256'], absent=True)
     verify_integrations(report, camera)
     if str(report['runId']) != str(reuse['runId']) or report['commit'] != reuse['commit']:
         raise RuntimeError('Unexpected source run/commit in reused evidence')
@@ -171,11 +205,12 @@ def reuse_scenario(name, camera, studio):
         path = source / 'client/evidence' / capture['filename']
         if hashlib.sha256(path.read_bytes()).hexdigest() != capture['sha256']:
             raise RuntimeError('Reused original screenshot hash mismatch')
-    check_report(source / 'server/evidence/server.json', PLAN['sha256'], absent=True)
+        if 'wardrobe' not in capture['filename'] and 'settings' not in capture['filename'] and capture.get('screen') != 'in-game':
+            raise RuntimeError('Refusing a purported gameplay frame obscured by a menu: ' + capture['filename'])
     shutil.copytree(source, OUTPUT / name)
     outcome['reusedFromRun'] = reuse['runId']; outcome['reusedFromCommit'] = reuse['commit']
     (OUTPUT / name / 'outcome.json').write_text(json.dumps(outcome, indent=2) + '\n')
-    print(name + ': PASS reused from exact source run ' + str(reuse['runId']), flush=True)
+    print(name + ': ' + outcome['status'] + (' retained diagnostic failure from ' if diagnostic else ' reused from ') + 'exact source run ' + str(reuse['runId']), flush=True)
     return outcome
 
 

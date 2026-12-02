@@ -81,7 +81,8 @@ def main():
                            'Original authorized Jackalope avatar and exact integration JARs retained. One active-combat F5 scenario and three '
                            'paired camera-owner comparisons: exact SSR plus required Camera Fixes, exact Zume, and both together, each with Studio absent and present. '
                            'The fixture was compiled against unchanged production APIs; no replacement production JAR was built. Previous baseline tests are reused, not rerun. '
-                           'Any reused passing follow-up scenario retains its original run/commit and frame hashes. Standard free GitHub-hosted runner only.')
+                           'Reused passing cases and explicitly retained failed collision diagnostics keep their original run/commit and frame hashes. '
+                           'Retained failures remain FAIL and never count as passing acceptance. Standard free GitHub-hosted runner only.')
         report['reusedCandidate'] = plan
         report['reusedGreenRun'] = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + str(plan['priorGreenRun'])
         report['coexistenceComparisons'] = load(OUTPUT / 'coexistence-comparison.json')
@@ -100,10 +101,13 @@ def main():
     lines = ['# Viewpoint Studio hosted evidence', '', f'- Run: {run}', f'- Commit: `{report["commit"]}`', '',
              report['scope'], '', '## Exact packaged JAR', '', '| File | Bytes | SHA-256 |', '|---|---:|---|']
     for jar in jars: lines.append(f'| {jar["filename"]} | {jar["bytes"]} | `{jar["sha256"]}` |')
-    lines += ['', '## Runtime outcomes', '', '| Scenario | Outcome | Client | Server | JAR verified in client |', '|---|---|---|---|---|']
-    for item in outcomes: lines.append(f'| {item["scenario"]} | {item["status"]} | {item["clientStatus"]} | {item["serverStatus"]} | {item["clientJarVerified"]} |')
-    lines += ['', '## Original framebuffer captures', '', '| Original PNG | Scenario | Runtime |', '|---|---|---|']
-    for item in captures: lines.append(f'| [{Path(item["path"]).name}]({item["path"]}) | {item["scenario"]} | {item["runtimeScenario"]} |')
+    lines += ['', '## Runtime outcomes', '', '| Scenario | Outcome | Client | Server | JAR verified in client | Source run |', '|---|---|---|---|---|---|']
+    for item in outcomes:
+        label = item['status'] + (' (retained diagnostic)' if item.get('diagnosticOnly') else '')
+        source_run = item.get('reusedFromRun', os.environ.get('GITHUB_RUN_ID'))
+        lines.append(f'| {item["scenario"]} | {label} | {item["clientStatus"]} | {item["serverStatus"]} | {item["clientJarVerified"]} | {source_run} |')
+    lines += ['', '## Original framebuffer captures', '', '| Original PNG | Scenario | Runtime | Source run |', '|---|---|---|---|']
+    for item in captures: lines.append(f'| [{Path(item["path"]).name}]({item["path"]}) | {item["scenario"]} | {item["runtimeScenario"]} | {item["sourceRunId"]} |')
     lines += ['', '## Scope and gaps', ''] + ['- ' + gap for gap in report['limitations']]
     lines += ['', 'Headless server checks and unit tests have logs/results only. All captures retain their original byte hashes in provenance.json.', '']
     (OUTPUT / 'EVIDENCE.md').write_text('\n'.join(lines))
