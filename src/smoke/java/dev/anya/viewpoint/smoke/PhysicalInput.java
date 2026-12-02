@@ -11,6 +11,9 @@ import java.util.concurrent.TimeUnit;
 final class PhysicalInput {
     static void focus() { command("windowfocus", windowId()); }
     static void key(String key) { command("key", "--clearmodifiers", key); }
+    // --clearmodifiers also releases held mouse buttons. Combat transitions
+    // must preserve the player's real held attack while pressing another key.
+    static void keyPreservingHeldButtons(String key) { command("key", key); }
     static void text(String value) { command("type", "--clearmodifiers", "--delay", "25", value); }
     static void down(String key) { command("keydown", key); }
     static void up(String key) { command("keyup", key); }

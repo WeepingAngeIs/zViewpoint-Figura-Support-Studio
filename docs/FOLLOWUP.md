@@ -55,6 +55,23 @@ repeated names. Native fatal crash reports now stop a scenario promptly instead
 of waiting for the launcher's error screen. Individual passing cases can be
 reused with original run/commit and PNG hashes; no failed case is eligible.
 
+Run [46843136427](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46843136427)
+confirmed those two fixes: all seven clients loaded the unchanged 571-part
+avatar and retained 31 original frames. No complete scenario passed. The first
+active F5 transition retained the same attack animation, but the driver's
+`xdotool key --clearmodifiers` also released the held mouse button. Zume polls
+held-key state during rendering, so a tap pressed and released inside one
+blocked tick was not observed. These input-driver issues are corrected without
+changing production code, dependency files, or camera settings.
+
+The SSR control and Studio-present client both stopped at the wall assertion.
+The next fixture retains the actual wall framebuffer, camera coordinates,
+native SSR distance/offset, line-hit details and camera-volume result before
+asserting safety. That assertion remains required; matching an unsafe control
+would not establish safe collision. Other native-owner controls and attack
+captures run before this diagnostic, so a wall failure does not erase their
+separate observations.
+
 Until a hosted run and visual inspection complete, these are pending checks.
 Success would establish coexistence/deferral for the named cases, not permission
 to remove any existing camera JAR. SSR and its required addon remain paired.
@@ -69,5 +86,6 @@ from the same production JAR's prior green run.
 Full pack parity, current physical-client settings, shaders, controller hardware,
 all weapon animation types and a second real player/avatar-backend observer are
 not covered. The earlier unavailable exact companion pin `1766517/9807756`
-remains a pack-parity blocker. No installation or existing profile change is
+still returned HTTP 403 on a read-only request on December 2, 2026 and remains
+a pack-parity blocker. No alternate version or access route was used. No installation or existing profile change is
 performed by these fixtures.

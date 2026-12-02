@@ -199,7 +199,7 @@ public final class FollowupClient {
         attackPhases("04-front", "Front-facing original avatar with active Better Combat");
         transition("05-f5-front-to-shoulder.png", "SHOULDER");
         attackPhases("06-right-shoulder", "Right shoulder original avatar with active Better Combat");
-        waitStep("swap shoulder through actual key while attacking", 3, () -> PhysicalInput.key("h"));
+        waitStep("swap shoulder through actual key while attacking", 3, () -> PhysicalInput.keyPreservingHeldButtons("h"));
         attackPhases("07-left-shoulder", "Left shoulder original avatar with active Better Combat");
         waitStep("verify filtering stayed local to first person", 3, () -> {
             require(RealAvatarFixture.filteredCount() == filteredMark, "Local head filtering leaked into third-person combat");
@@ -249,7 +249,10 @@ public final class FollowupClient {
             waitStep("settle restored native owner", 45, FollowupClient::verifyDeferred);
         }
         if (zume) {
-            waitStep("activate native Zume third-person toggle", 5, () -> { ownerDistance = distance(); PhysicalInput.key("u"); });
+            // Zume samples isDown during rendering. A press and release within
+            // one blocked client tick can never be observed by that poller.
+            waitStep("press native Zume third-person toggle", 5, () -> { ownerDistance = distance(); PhysicalInput.down("u"); });
+            waitStep("release native Zume toggle after rendered frames", 4, () -> PhysicalInput.up("u"));
             waitStep("hold native Zume zoom out", 20, () -> { require(zumeActive(), "Native Zume toggle did not activate"); PhysicalInput.down("v"); });
             waitStep("release native Zume zoom out", 55, () -> PhysicalInput.up("v"));
             waitStep("capture native Zume wide distance", 35, () -> {
@@ -263,14 +266,10 @@ public final class FollowupClient {
                 verifyDeferred(); if (!ssr) require(distance() < 2, "Exact Zume close zoom did not approach the player");
                 capture("06-owner-zume-close.png", "Exact Zume native close zoom; Studio remains absent or paused");
             });
-            waitStep("turn off native Zume toggle", 5, () -> PhysicalInput.key("u"));
+            waitStep("press native Zume toggle to turn it off", 5, () -> PhysicalInput.down("u"));
+            waitStep("release native Zume off-toggle after rendered frames", 4, () -> PhysicalInput.up("u"));
             waitStep("verify Zume toggle released", 35, () -> require(!zumeActive(), "Native Zume toggle did not deactivate"));
         }
-        waitStep("prepare exact owner wall scene", 5, () -> command("scene wall"));
-        waitStep("capture native owner tight wall", 50, () -> {
-            verifyDeferred(); collisionSafe();
-            capture("07-owner-wall.png", "Actual exact owner camera against a tight wall; paired control uses identical camera JARs and settings");
-        });
         waitStep("restore owner combat scene", 5, () -> command("scene combat"));
         waitStep("hold actual owner-view Better Combat attack", 45, PhysicalInput::mouseDown);
         attackCapture("08-owner-rear-active.png", "Exact owner rear view with the original avatar and native Better Combat active", .35, .65);
@@ -314,13 +313,27 @@ public final class FollowupClient {
             verifyDeferred(); require(RealAvatarFixture.filteredCount() == filteredMark, "Studio filtered original avatar geometry despite the camera-owner pause");
             check("camera-owner-coexistence", "Exact owner JARs and required addon retained; native F5, native owner controls and Better Combat exercised. Studio camera/body/filter stayed paused; paired absent control is compared separately.");
         });
+        waitStep("prepare exact owner wall scene", 5, () -> { command("scene wall"); PhysicalInput.key("F5"); });
+        waitStep("capture native owner tight wall before asserting safety", 50, () -> {
+            require(!mc().options.getCameraType().isFirstPerson(), "Wall check requires the actual native third-person camera");
+            verifyDeferred();
+            capture("07-owner-wall.png", "Exact owner tight-wall diagnostic; original frame and independent collision measurements retained even if the safety assertion fails");
+        });
+        waitStep("assert captured native owner wall safety", 8, () -> {
+            Map<String, Object> frame = CAPTURES.getLast();
+            require(frame.get("filename").equals("screenshots/07-owner-wall.png"), "Actual wall framebuffer was not captured");
+            @SuppressWarnings("unchecked") Map<String, Object> collision = (Map<String, Object>) frame.get("cameraCollision");
+            require(Boolean.TRUE.equals(collision.get("lineClear")), "Exact owner eye-to-camera path intersects a solid wall; original frame and collision coordinates retained");
+            require(Boolean.TRUE.equals(collision.get("volumeClear")), "Exact owner camera volume overlaps a solid wall; original frame and collision coordinates retained");
+            check("native-owner-wall-safety", "The original captured native camera passes an independent solid-wall line sweep and 0.075-block radius volume check.");
+        });
     }
 
     private static void transition(String name, String mode) {
         add("physical F5 during active animation to " + mode,
                 () -> settled(3) && RealAvatarFixture.attackActive() && RealAvatarFixture.attackProgress() >= .05 && RealAvatarFixture.attackProgress() <= .25,
                 () -> {
-                    transitionBefore = RealAvatarFixture.attackState(); PhysicalInput.key("F5");
+                    transitionBefore = RealAvatarFixture.attackState(); PhysicalInput.keyPreservingHeldButtons("F5");
                     capture(name, "Physical F5 to " + mode + " while the same Better Combat animation remains active");
                     captureAfter = frames + 1;
                     captureCondition = () -> ClientRuntime.mode().name().equals(mode) && RealAvatarFixture.attackActive()
@@ -376,6 +389,7 @@ public final class FollowupClient {
         s.put("studioMode", studio ? ClientRuntime.mode().name() : null);
         s.put("cameraType", mc().options.getCameraType().name());
         s.put("zumeActive", zume && zumeActive());
+        if (ssr) s.put("nativeSsrCamera", ssrCameraState());
         if (mc().player != null) {
             s.put("camera", vector(camera())); s.put("eye", vector(mc().player.getEyePosition()));
             s.put("cameraYaw", mc().gameRenderer.getMainCamera().getYRot()); s.put("cameraPitch", mc().gameRenderer.getMainCamera().getXRot());
@@ -387,6 +401,8 @@ public final class FollowupClient {
             s.put("avatarNativeVisibility", RealAvatarFixture.nativeVisibility());
             s.put("figuraFilteredParts", RealAvatarFixture.filteredCount()); s.put("figuraHookInvocations", RealAvatarFixture.hookCount());
             s.put("headSelectionPath", RealAvatarFixture.selectedHeadPath());
+            s.put("attackBindingDown", mc().options.keyAttack.isDown());
+            s.put("cameraCollision", collisionState());
         }
         return s;
     }
@@ -424,14 +440,31 @@ public final class FollowupClient {
         if (mc().hitResult instanceof EntityHitResult hit) return "entity:" + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(hit.getEntity().getType());
         return mc().hitResult == null ? "none" : mc().hitResult.getType().name();
     }
-    private static void collisionSafe() {
+    private static Map<String, Object> collisionState() {
         Vec3 eye = mc().player.getEyePosition(), c = camera();
         var hit = mc().level.clip(new ClipContext(eye, c, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc().player));
-        require(hit.getType() == HitResult.Type.MISS, "Exact owner eye-to-camera path intersects a solid wall");
-        require(!mc().level.getBlockCollisions(mc().player, new AABB(c.x-.075,c.y-.075,c.z-.075,c.x+.075,c.y+.075,c.z+.075)).iterator().hasNext(),
-                "Exact owner camera volume overlaps a solid wall");
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("lineClear", hit.getType() == HitResult.Type.MISS);
+        result.put("hitType", hit.getType().name()); result.put("hitPosition", vector(hit.getLocation()));
+        result.put("hitBlock", hit.getBlockPos().toShortString()); result.put("hitInside", hit.isInside());
+        result.put("hitBlockState", mc().level.getBlockState(hit.getBlockPos()).toString());
+        result.put("volumeClear", !mc().level.getBlockCollisions(mc().player,
+                new AABB(c.x-.075,c.y-.075,c.z-.075,c.x+.075,c.y+.075,c.z+.075)).iterator().hasNext());
+        result.put("volumeRadius", .075); result.put("spectator", mc().player.isSpectator());
+        return result;
     }
     private static String sha256(Path file) throws Exception { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file))); }
+    private static Map<String, Object> ssrCameraState() {
+        try {
+            Class<?> type = Class.forName("com.github.exopandora.shouldersurfing.client.ShoulderSurfing");
+            Object instance = type.getMethod("getInstance").invoke(null);
+            Object camera = type.getMethod("getCamera").invoke(instance);
+            return Map.of("distance", camera.getClass().getMethod("getCameraDistance").invoke(camera),
+                    "renderOffset", vector((Vec3) camera.getClass().getMethod("getRenderOffset").invoke(camera)));
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("Could not read the exact SSR native camera state", error);
+        }
+    }
     private static void capture(String name, String scope) {
         require(captureName == null, "Previous capture is pending");
         captureName = name; captureScope = scope; captureAfter = frames + 3; captureCondition = () -> true;
@@ -447,6 +480,7 @@ public final class FollowupClient {
     private static void finish() { try { write("PASS", null); finished = true; mc().stop(); } catch (Throwable error) { fail(error); } }
     private static void fail(Throwable error) {
         if (finished) return; finished = true; captureName = null;
+        try { REPORT.put("failureState", state()); } catch (Throwable ignored) { }
         try { PhysicalInput.mouseUp(); PhysicalInput.up("j"); PhysicalInput.up("k"); PhysicalInput.up("u"); PhysicalInput.up("v"); PhysicalInput.up("b"); } catch (Throwable ignored) { }
         error.printStackTrace(); try { write("FAIL", error.toString()); } catch (Exception ignored) { }
         mc().stop();
