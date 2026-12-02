@@ -135,7 +135,11 @@ public final class RealAvatarFixture {
                 throw new IllegalStateException("Native loader did not retain all nine original Lua files");
             if (nbt.getList("animations", Tag.TAG_COMPOUND).size() != 36)
                 throw new IllegalStateException("Native loader did not retain all 36 original model animations");
-            if (visibility().size() < 400) return false;
+            // Repeated sibling names collapse in a path-keyed visibility map.
+            // Count actual native nodes, as the prior green part list did.
+            Object renderer = avatar.getClass().getField("renderer").get(avatar);
+            Object root = renderer.getClass().getField("root").get(renderer);
+            if (root == null || countNativeParts(root, 0) < 400) return false;
             resolveHead();
             return !hasStudio() || !FiguraSupport.currentAvatarKey().isBlank();
         } catch (ReflectiveOperationException e) {
@@ -257,6 +261,8 @@ public final class RealAvatarFixture {
             } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
         }
         data.put("modelVisibility", visibility());
+        data.put("allPartsNativeVisibility", nativeVisibility());
+        data.put("nativePartCount", nativeVisibility().size());
         return data;
     }
 
@@ -273,6 +279,31 @@ public final class RealAvatarFixture {
             if (root != null) readVisibility(root, "", values, 0);
             return values;
         } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
+    /** Every native node, including repeated sibling names, gets an indexed identity within the unchanged tree. */
+    public static Map<String, Boolean> nativeVisibility() {
+        Map<String, Boolean> values = new LinkedHashMap<>();
+        Object avatar = get();
+        if (avatar == null) return values;
+        try {
+            requireHealthy(avatar);
+            Object renderer = avatar.getClass().getField("renderer").get(avatar);
+            if (renderer == null) return values;
+            Object root = renderer.getClass().getField("root").get(renderer);
+            if (root != null) readIndexedVisibility(root, "0", values, 0);
+            return values;
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
+    private static void readIndexedVisibility(Object part, String index, Map<String, Boolean> values, int depth)
+            throws ReflectiveOperationException {
+        if (depth > 128 || values.size() >= 8192) throw new IllegalStateException("Unexpected native avatar hierarchy size");
+        Class<?> type = part.getClass();
+        Object customization = type.getField("customization").get(part);
+        values.put(index + ":" + type.getField("name").get(part), customization.getClass().getField("visible").getBoolean(customization));
+        List<?> children = (List<?>) type.getField("children").get(part);
+        for (int i = 0; i < children.size(); i++) readIndexedVisibility(children.get(i), index + "/" + i, values, depth + 1);
     }
 
     private static void resolveHead() {
@@ -335,6 +366,16 @@ public final class RealAvatarFixture {
         Object customization = type.getField("customization").get(part);
         values.put(path, customization.getClass().getField("visible").getBoolean(customization));
         for (Object child : (List<?>) type.getField("children").get(part)) readVisibility(child, path, values, depth + 1);
+    }
+
+    private static int countNativeParts(Object part, int depth) throws ReflectiveOperationException {
+        if (depth > 128) throw new IllegalStateException("Unexpected native avatar hierarchy depth");
+        int count = 1;
+        for (Object child : (List<?>) part.getClass().getField("children").get(part)) {
+            count += countNativeParts(child, depth + 1);
+            if (count > 8192) throw new IllegalStateException("Unexpected native avatar hierarchy size");
+        }
+        return count;
     }
 
     private static void extractVerified(Path archive, Path directory) throws IOException {

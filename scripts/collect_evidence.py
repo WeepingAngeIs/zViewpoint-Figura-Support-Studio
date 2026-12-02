@@ -59,6 +59,7 @@ def main():
             if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest() != entry['sha256']:
                 raise RuntimeError(f'Original screenshot hash mismatch: {source}')
             captures.append({**entry, 'path': str(source.relative_to(OUTPUT)), 'runtimeScenario': scenario.name,
+                             'sourceRunId': (client or {}).get('runId'), 'sourceCommit': (client or {}).get('commit'),
                              'jarVerified': outcome['clientJarVerified'], 'sourceClientStatus': outcome['clientStatus']})
         outcomes.append(outcome)
     run = 'https://github.com/' + os.environ.get('GITHUB_REPOSITORY', 'unknown') + '/actions/runs/' + os.environ.get('GITHUB_RUN_ID', 'unknown')
@@ -79,7 +80,8 @@ def main():
         report['scope'] = ('Targeted hosted follow-up loading the identical prior green production JAR through the NeoForge development launcher. '
                            'Original authorized Jackalope avatar and exact integration JARs retained. One active-combat F5 scenario and three '
                            'paired camera-owner comparisons: exact SSR plus required Camera Fixes, exact Zume, and both together, each with Studio absent and present. '
-                           'Only the excluded test driver was compiled; previous baseline tests are reused, not rerun. Standard free GitHub-hosted runner only.')
+                           'The fixture was compiled against unchanged production APIs; no replacement production JAR was built. Previous baseline tests are reused, not rerun. '
+                           'Any reused passing follow-up scenario retains its original run/commit and frame hashes. Standard free GitHub-hosted runner only.')
         report['reusedCandidate'] = plan
         report['reusedGreenRun'] = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + str(plan['priorGreenRun'])
         report['coexistenceComparisons'] = load(OUTPUT / 'coexistence-comparison.json')

@@ -8,7 +8,8 @@ native settings and prior Jackalope results remain that run's evidence. They are
 not repeated or relabeled as new tests.
 
 The hosted workflow downloads that exact artifact, checks its bytes and hash,
-and compiles only the excluded follow-up fixture. It checks production source
+and compiles the excluded follow-up fixture against unchanged production APIs.
+It does not rebuild the production JAR. It checks production source
 identity before using the reuse route. Any production-source change returns the
 workflow to a fresh build and its original baseline tests. An unavailable prior
 artifact is a blocker, not permission to substitute a new candidate.
@@ -38,6 +39,21 @@ and lengths are recorded alongside them. Zume's documented configuration-path
 override directs its native settings loader into each disposable profile.
 
 ## Scope limits
+
+The first targeted attempt, run
+[46834689334](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46834689334),
+retained diagnostic logs but no new in-game captures. Its controls could not
+register the legacy driver's Studio-typed callbacks with Studio absent
+(`NoClassDefFoundError: CameraMode`). Present-Studio clients reached the real
+Wardrobe, but the new helper incorrectly required 400 unique visibility paths;
+the unchanged model has 571 native parts but only 280 unique paths because names
+repeat. These are fixture failures, not passing camera acceptance evidence.
+
+The corrected fixture registers exactly one selected driver, counts native
+nodes directly, and compares an indexed visibility map that preserves all
+repeated names. Native fatal crash reports now stop a scenario promptly instead
+of waiting for the launcher's error screen. Individual passing cases can be
+reused with original run/commit and PNG hashes; no failed case is eligible.
 
 Until a hosted run and visual inspection complete, these are pending checks.
 Success would establish coexistence/deferral for the named cases, not permission

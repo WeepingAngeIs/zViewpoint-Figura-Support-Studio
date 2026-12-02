@@ -89,7 +89,19 @@ def run_scenario(name, camera, studio):
                 client = subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 1600x1000x24', 'gradle', '--no-daemon',
                                            'runSmokeClient', '-PstudioClient=true', f'-PwithoutStudio={str(not studio).lower()}', *args],
                                           cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-                if client.wait(timeout=780): raise RuntimeError('Client launcher failed')
+                deadline = time.monotonic() + 780
+                while client.poll() is None:
+                    if list((client_dir / 'crash-reports').glob('*.txt')):
+                        raise RuntimeError('Native client wrote a fatal crash report; retaining it without waiting on its error screen')
+                    report_file = client_dir / 'evidence/client.json'
+                    if report_file.is_file():
+                        try: current_report = json.loads(report_file.read_text())
+                        except json.JSONDecodeError: current_report = {}
+                        if current_report.get('status') == 'FAIL':
+                            raise RuntimeError('Client fixture failed: ' + str(current_report.get('error')))
+                    if time.monotonic() > deadline: raise RuntimeError('Client launcher deadline exceeded')
+                    time.sleep(1)
+                if client.returncode: raise RuntimeError('Client launcher failed')
             report = check_report(client_dir / 'evidence/client.json', PLAN['sha256'], absent=not studio)
             verify_integrations(report, camera)
             if server.wait(timeout=90): raise RuntimeError('Server launcher failed after fixture completion')
@@ -134,6 +146,7 @@ def compare_pair(camera):
                 if abs(control[key] - with_studio[key]) > .05: errors.append(key)
             result['comparisons'].append({'frame': filename, 'status': 'FAIL' if errors else 'PASS', 'differentFields': errors,
                                           'controlSha256': control['sha256'], 'withStudioSha256': with_studio['sha256'],
+                                          'controlRunId': reports[0]['runId'], 'withStudioRunId': reports[1]['runId'],
                                           'controlCamera': control['camera'], 'withStudioCamera': with_studio['camera']})
         if not result['comparisons']: raise RuntimeError('No paired original frames')
         result['status'] = 'PASS' if all(row['status'] == 'PASS' for row in result['comparisons']) else 'FAIL'
@@ -144,6 +157,28 @@ def compare_pair(camera):
     return result
 
 
+def reuse_scenario(name, camera, studio):
+    reuse = PLAN.get('reuseFollowupEvidence')
+    if not reuse: raise RuntimeError('No exact prior evidence was supplied for ' + name)
+    source = ROOT / 'build/reused-followup/scenarios' / name
+    outcome = json.loads((source / 'outcome.json').read_text())
+    if outcome.get('status') != 'PASS': raise RuntimeError('Refusing to reuse a non-passing scenario: ' + name)
+    report = check_report(source / 'client/evidence/client.json', PLAN['sha256'], absent=not studio)
+    verify_integrations(report, camera)
+    if str(report['runId']) != str(reuse['runId']) or report['commit'] != reuse['commit']:
+        raise RuntimeError('Unexpected source run/commit in reused evidence')
+    for capture in report['screenshots']:
+        path = source / 'client/evidence' / capture['filename']
+        if hashlib.sha256(path.read_bytes()).hexdigest() != capture['sha256']:
+            raise RuntimeError('Reused original screenshot hash mismatch')
+    check_report(source / 'server/evidence/server.json', PLAN['sha256'], absent=True)
+    shutil.copytree(source, OUTPUT / name)
+    outcome['reusedFromRun'] = reuse['runId']; outcome['reusedFromCommit'] = reuse['commit']
+    (OUTPUT / name / 'outcome.json').write_text(json.dumps(outcome, indent=2) + '\n')
+    print(name + ': PASS reused from exact source run ' + str(reuse['runId']), flush=True)
+    return outcome
+
+
 def main():
     if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted':
         raise SystemExit('Hosted-only follow-up; local builds and launches are not authorized.')
@@ -151,11 +186,16 @@ def main():
     if jar.stat().st_size != PLAN['bytes'] or hashlib.sha256(jar.read_bytes()).hexdigest() != PLAN['sha256']:
         raise SystemExit('Exact prior green candidate unavailable; do not substitute or build a replacement.')
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    outcomes = [run_scenario('jackalope-active-f5', 'none', True)]
+    cases = [('jackalope-active-f5', 'none', True)]
+    for camera in PLAN['cameraCases']:
+        cases += [(camera + '-control', camera, False), (camera + '-studio', camera, True)]
+    selected = set(PLAN.get('runScenarios', [name for name, _, _ in cases]))
+    if selected - {name for name, _, _ in cases}: raise RuntimeError('Unknown follow-up scenario selection')
+    outcomes = []
+    for name, camera, studio in cases:
+        outcomes.append(run_scenario(name, camera, studio) if name in selected else reuse_scenario(name, camera, studio))
     comparisons = []
     for camera in PLAN['cameraCases']:
-        outcomes.append(run_scenario(camera + '-control', camera, False))
-        outcomes.append(run_scenario(camera + '-studio', camera, True))
         comparisons.append(compare_pair(camera))
         print(camera + ' paired comparison: ' + comparisons[-1]['status'], flush=True)
     (ROOT / 'build/evidence/coexistence-comparison.json').write_text(json.dumps(comparisons, indent=2) + '\n')

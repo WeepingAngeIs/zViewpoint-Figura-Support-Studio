@@ -43,7 +43,6 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 /** Targeted hosted follow-up, excluded from the product JAR. No simulated render results. */
-@EventBusSubscriber(modid = "viewpointstudio_smoke", value = Dist.CLIENT)
 public final class FollowupClient {
     private record Step(String name, BooleanSupplier ready, Runnable action) { }
     private static final List<Step> STEPS = new ArrayList<>();
@@ -385,7 +384,7 @@ public final class FollowupClient {
             s.put("renderedVerticalFov", renderedVerticalFov);
             s.put("blockInteractionRange", mc().player.blockInteractionRange()); s.put("entityInteractionRange", mc().player.entityInteractionRange());
             s.put("betterCombatAttackState", RealAvatarFixture.attackState());
-            s.put("avatarNativeVisibility", RealAvatarFixture.visibility());
+            s.put("avatarNativeVisibility", RealAvatarFixture.nativeVisibility());
             s.put("figuraFilteredParts", RealAvatarFixture.filteredCount()); s.put("figuraHookInvocations", RealAvatarFixture.hookCount());
             s.put("headSelectionPath", RealAvatarFixture.selectedHeadPath());
         }

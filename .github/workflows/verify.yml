@@ -31,7 +31,18 @@ jobs:
               raise SystemExit('Could not verify candidate source identity')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('followup=' + str(result.returncode == 0).lower() + '\n')
+              reuse = plan.get('reuseFollowupEvidence', {})
+              output.write('reuse_run=' + str(reuse.get('runId', '')) + '\n')
+              output.write('reuse_name=' + reuse.get('artifactName', '') + '\n')
           PY
+      - name: Reuse passing follow-up scenarios without relaunching them
+        if: steps.scope.outputs.followup == 'true' && steps.scope.outputs.reuse_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.scope.outputs.reuse_name }}
+          run-id: ${{ steps.scope.outputs.reuse_run }}
+          github-token: ${{ github.token }}
+          path: build/reused-followup
       - name: Reuse prior green packaged candidate and evidence
         if: steps.scope.outputs.followup == 'true'
         uses: actions/download-artifact@v4
@@ -68,7 +79,7 @@ jobs:
         if: steps.scope.outputs.followup != 'true'
         id: build
         run: gradle --no-daemon build smokeClasses checkPackagedRuntime
-      - name: Compile only the excluded hosted follow-up driver
+      - name: Compile the excluded fixture against unchanged production APIs
         if: steps.scope.outputs.followup == 'true'
         run: gradle --no-daemon smokeClasses checkPackagedRuntime -PstudioCandidateJar=build/libs/Viewpoint-Figura-Support-Studio-1.21.1-neoforge-0.1.0-beta.1.jar
       - name: Hosted X11 and software rendering

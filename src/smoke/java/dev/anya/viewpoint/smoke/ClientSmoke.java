@@ -44,7 +44,6 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 /** Actual hosted player-input tests and untouched framebuffer screenshots. */
-@EventBusSubscriber(modid = "viewpointstudio_smoke", value = Dist.CLIENT)
 public final class ClientSmoke {
     private record Step(String name, BooleanSupplier ready, Runnable action) { }
     private static final List<Step> STEPS = new ArrayList<>();
