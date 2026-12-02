@@ -106,6 +106,17 @@ matching separately from collision safety. A matching unsafe native control
 keeps the overall acceptance gate failed. Production camera code and all
 retained original camera behavior remain unchanged.
 
+Run [46848215911](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46848215911)
+completed the corrected SSR and combined absent-Studio controls, including
+unobscured opposite-shoulder captures and the original strict wall failures.
+The unique-binding guard stopped the Studio-present clients before player
+entry because the fixture's `O` setting key also belonged to SSR Camera Fixes'
+native shoulder cycle. Studio's production settings key is unbound by default;
+this was a fixture assignment conflict. Only those two unfinished clients are
+relaunched, with `F9` for the fixture settings action. All completed evidence is
+retained with its original source run/commit, including across consolidated
+artifacts, and diagnostic failures remain failed.
+
 Until a hosted run and visual inspection complete, these are pending checks.
 Success would establish coexistence/deferral for the named cases, not permission
 to remove any existing camera JAR. SSR and its required addon remain paired.

@@ -34,6 +34,12 @@ The server sends only to clients advertising Studio's optional channel. The limi
 
 ## Verification and pack scope
 
+The [December 2 targeted follow-up](docs/FOLLOWUP.md) reuses the same candidate
+and closes active-combat F5 plus front/both-shoulder animation coverage. Exact
+camera-owner comparisons retain a strict native-wall collision failure, also
+present with Studio absent. The follow-up is not an overall safe-coexistence
+pass and grants no camera-removal clearance.
+
 **[Hosted run 46541752203](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203) passed:** 30 unit tests, three real client/server scenarios and 70 original framebuffer captures. The scenarios cover missing integrations/no companion, exact integrations with a synthetic obstruction, and the unchanged authorized Jackalope avatar. The verified JAR is 82,710 bytes, SHA-256 `fb5c9ab93f78582969bbdf6e2004bbde078b8500ca8f8609e8f7f8abc467dd46`. The [named evidence artifact](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203/artifacts/15436164018) contains the exact JAR, original screenshots, reports, logs and provenance. Read [the final verification report and limits](docs/VERIFICATION.md).
 
 All builds and game tests ran on standard free GitHub-hosted Ubuntu Actions. The smoke harness is a separate **test source set**, not part of the distributed JAR. It verifies the loaded production mod's physical JAR path and SHA-256 before driving native player inputs. Only the expressly authorized Jackalope avatar is published as test data; the historical private avatar, credentials, player saves and whole pack archives remain outside the repository.

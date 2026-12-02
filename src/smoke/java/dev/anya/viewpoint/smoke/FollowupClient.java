@@ -143,7 +143,7 @@ public final class FollowupClient {
         add("connect through player connection entry point", () -> mc().screen instanceof TitleScreen && mc().getOverlay() == null, () -> {
             if (studio) {
                 bind(ClientKeys.ZOOM_IN, GLFW.GLFW_KEY_J); bind(ClientKeys.ZOOM_OUT, GLFW.GLFW_KEY_K);
-                bind(ClientKeys.SWAP_SHOULDER, GLFW.GLFW_KEY_H); bind(ClientKeys.SETTINGS, GLFW.GLFW_KEY_O);
+                bind(ClientKeys.SWAP_SHOULDER, GLFW.GLFW_KEY_H); bind(ClientKeys.SETTINGS, GLFW.GLFW_KEY_F9);
             }
             if (ssr) bindNamed("key.shouldersurfing.swap_shoulder", GLFW.GLFW_KEY_F6);
             if (zume) {
@@ -304,7 +304,7 @@ public final class FollowupClient {
             waitStep("verify Zume first-person release", 30, () -> require(!zumeActive(), "Zume first-person hold remained active after release"));
         }
         if (studio) {
-            waitStep("open Studio settings while owner remains active", 10, () -> PhysicalInput.key("o"));
+            waitStep("open Studio settings while owner remains active", 10, () -> PhysicalInput.key("F9"));
             waitStep("capture actionable paused-owner settings", 20, () -> {
                 require(mc().screen != null && mc().screen.getClass().getSimpleName().equals("StudioScreen"), "Paused Studio settings key failed");
                 require(ClientRuntime.warning().contains("Studio camera controls are paused"), "Paused owner warning missing");

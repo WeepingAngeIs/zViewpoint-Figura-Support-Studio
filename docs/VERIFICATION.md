@@ -2,7 +2,14 @@
 
 ## Current verification status
 
-**All three hosted runtime scenarios passed** in
+The **unchanged candidate retains the passing baseline below**. A December 2
+follow-up passed active-combat F5 and front/both-shoulder animation coverage,
+but the camera-owner matrix has a strict wall-collision failure that also occurs
+with Studio absent. It is not an overall passing compatibility run. The
+[follow-up record](FOLLOWUP.md) identifies original runs, retained diagnostic
+failures and remaining safety limits; no camera-removal clearance is granted.
+
+**All three original baseline runtime scenarios passed** in
 [run 46541752203](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203),
 testing commit `6ec62ef604475165eb16c865ef03bc8ba6c23f03`. All **30 unit tests**
 passed. The run produced **70 original framebuffer captures**; the downloaded

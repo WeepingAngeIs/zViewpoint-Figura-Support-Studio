@@ -179,6 +179,7 @@ def compare_pair(camera):
 def reuse_scenario(name, camera, studio):
     reuse = PLAN.get('reuseFollowupEvidence')
     if not reuse: raise RuntimeError('No exact prior evidence was supplied for ' + name)
+    source_identity = reuse.get('sourceByScenario', {}).get(name, reuse)
     source = ROOT / 'build/reused-followup/scenarios' / name
     outcome = json.loads((source / 'outcome.json').read_text())
     diagnostic = name in reuse.get('retainDiagnosticScenarios', [])
@@ -199,7 +200,7 @@ def reuse_scenario(name, camera, studio):
         report = check_report(source / 'client/evidence/client.json', PLAN['sha256'], absent=not studio)
         check_report(source / 'server/evidence/server.json', PLAN['sha256'], absent=True)
     verify_integrations(report, camera)
-    if str(report['runId']) != str(reuse['runId']) or report['commit'] != reuse['commit']:
+    if str(report['runId']) != str(source_identity['runId']) or report['commit'] != source_identity['commit']:
         raise RuntimeError('Unexpected source run/commit in reused evidence')
     for capture in report['screenshots']:
         path = source / 'client/evidence' / capture['filename']
@@ -208,9 +209,10 @@ def reuse_scenario(name, camera, studio):
         if 'wardrobe' not in capture['filename'] and 'settings' not in capture['filename'] and capture.get('screen') != 'in-game':
             raise RuntimeError('Refusing a purported gameplay frame obscured by a menu: ' + capture['filename'])
     shutil.copytree(source, OUTPUT / name)
-    outcome['reusedFromRun'] = reuse['runId']; outcome['reusedFromCommit'] = reuse['commit']
+    outcome['reusedFromRun'] = source_identity['runId']; outcome['reusedFromCommit'] = source_identity['commit']
+    outcome['retainedFromArtifactRun'] = reuse['runId']
     (OUTPUT / name / 'outcome.json').write_text(json.dumps(outcome, indent=2) + '\n')
-    print(name + ': ' + outcome['status'] + (' retained diagnostic failure from ' if diagnostic else ' reused from ') + 'exact source run ' + str(reuse['runId']), flush=True)
+    print(name + ': ' + outcome['status'] + (' retained diagnostic failure from ' if diagnostic else ' reused from ') + 'exact source run ' + str(source_identity['runId']), flush=True)
     return outcome
 
 

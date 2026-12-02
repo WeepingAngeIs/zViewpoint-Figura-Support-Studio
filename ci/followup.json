@@ -9,11 +9,18 @@
   "sha256": "fb5c9ab93f78582969bbdf6e2004bbde078b8500ca8f8609e8f7f8abc467dd46",
   "avatarSha256": "942033ac82cf7d3a8606f332a5baf2a4a93b00ebcfda618aebbc90440c543271",
   "cameraCases": ["ssr", "zume", "combined"],
-  "runScenarios": ["ssr-control", "ssr-studio", "combined-control", "combined-studio"],
+  "runScenarios": ["ssr-studio", "combined-studio"],
   "reuseFollowupEvidence": {
-    "runId": 46845481311,
-    "commit": "7e09a22bba7b694743f287581cd331ab4a0e3ce3",
-    "artifactName": "Viewpoint-Studio-evidence-46845481311-7e09a22bba7b694743f287581cd331ab4a0e3ce3",
-    "retainDiagnosticScenarios": ["zume-control", "zume-studio"]
+    "runId": 46848215911,
+    "commit": "a75718ac92f92a308473adc7866caf761d3950bb",
+    "artifactName": "Viewpoint-Studio-evidence-46848215911-a75718ac92f92a308473adc7866caf761d3950bb",
+    "retainDiagnosticScenarios": ["ssr-control", "zume-control", "zume-studio", "combined-control"],
+    "sourceByScenario": {
+      "jackalope-active-f5": {"runId": 46845481311, "commit": "7e09a22bba7b694743f287581cd331ab4a0e3ce3"},
+      "ssr-control": {"runId": 46848215911, "commit": "a75718ac92f92a308473adc7866caf761d3950bb"},
+      "zume-control": {"runId": 46845481311, "commit": "7e09a22bba7b694743f287581cd331ab4a0e3ce3"},
+      "zume-studio": {"runId": 46845481311, "commit": "7e09a22bba7b694743f287581cd331ab4a0e3ce3"},
+      "combined-control": {"runId": 46848215911, "commit": "a75718ac92f92a308473adc7866caf761d3950bb"}
+    }
   }
 }
