@@ -1,5 +1,16 @@
 # Acceptance coverage and remaining gaps
 
+**Current beta.2 UI scope passed** in
+[run 46941183918](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46941183918),
+tested commit `88218c9ef527a87c6263a789da7e4130d3f34930`, JAR SHA-256
+`c66ac44f1209ea4041a9f36c906fad16807d94673f91984098644b63f9bbd4f5`.
+The new normal/compact native-input case retained the exact integrations and
+original Jackalope, with 23 original captures and both client/server PASS.
+All 32 non-UI classes match beta.1 byte for byte. See
+[the UI result](UI_VISIBILITY.md). All earlier matrix entries below retain
+their beta.1 evidence identity except the explicitly identified new UI row;
+old runtime matrices were not repeated or relabeled as beta.2 passes.
+
 **Hosted run [46541752203](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203) passed all three defined runtime scenarios and 30 unit tests** for the exact packaged JAR at test commit `6ec62ef604475165eb16c865ef03bc8ba6c23f03`. Its 70 original captures and JAR hash were checked, and representative originals were visually reviewed. This matrix distinguishes those verification paths from remaining gaps; a passing fixture does not prove an untested path. The generated world, original synthetic Figura obstruction fixture and unchanged authorized Jackalope scenario are labeled separately. No existing live world or player files are used. See [the final verification report](VERIFICATION.md) for the binary, results and image interpretation.
 
 The December 2 follow-up reuses that exact JAR. The standalone active-combat
@@ -15,6 +26,7 @@ failed diagnostics retain their failed status. See
 
 | Requested behavior | Current verification path | Material limit / remaining gap |
 | --- | --- | --- |
+| Viewpoint-owned menus keep the world visible (new beta.2 result) | Native F9 entry, clicks, search, wheel, Done/Escape and compact window resize; settings/cycle/own Figura editor at 1280x800 GUI 2 and 1280x720 GUI 3. Ten original UI/reference pairs, zero changed pixels in 108,800 sampled world-margin pixels, widget bounds/labels pass, original configuration and native camera pose restored. | Generated open-scene first-person fixture, not the complete pack. Normal captures include ordinary vanilla toasts; long avatar paths use existing shortened labels/tooltips. Other resolutions/languages, shaders and full keyboard-only navigation are not established. Native-owner collision cases were not rerun. |
 | Exact Minecraft 1.21.1 / NeoForge 21.1.249 / Java 21 | Hosted loader startup and exact packaged-JAR path/hash verification in client and dedicated-server processes; observed game JVM Eclipse Adoptium 21.0.13.1+2-LTS | No live server JVM or launcher configuration was changed. |
 | Standalone local use without a server companion | Baseline client connects to a separate dedicated NeoForge server with Studio absent; absence is asserted server-side | This is an actual TCP loopback connection between separate JVMs on the hosted runner, not a WAN session or the live server. |
 | Missing Figura and Better Combat | Baseline launch, player join, camera inputs and captures with integration set empty | Does not exercise every unsupported future version. |

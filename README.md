@@ -6,6 +6,11 @@ Original standalone camera mod for Minecraft **1.21.1**, NeoForge **21.1.249**, 
 
 Open **Mods → Viewpoint Figura Support Studio → Config**, or assign **Open Viewpoint Studio** under Minecraft Controls. The existing perspective key/controller binding cycles first person, rear third person, front-facing third person and over-the-shoulder view. Configure which views appear and their order. First person always remains available.
 
+Viewpoint's own settings, cycle editor and Figura-part editor use a bounded
+translucent panel in game, with clear world margins. They do not apply a
+full-frame blur or dim background. Normal and compact native-input verification
+is recorded in [the UI visibility report](docs/UI_VISIBILITY.md).
+
 Extra keybinds start **unbound** to preserve pack controls: zoom closer, zoom farther, shoulder swap, settings, and a hold-to-scroll-zoom modifier. Regular scrolling still selects hotbar slots. Settings include distance (0.25–32 blocks), shoulder offset/height, smooth zoom, optional visible first-person body, projected shoulder crosshair, and a vanilla reset. No player rotation, target selection or interaction-reach code is replaced. Camera collision changes position without changing camera yaw or pitch. By default, shoulder mode translates the existing native crosshair and attack indicator onto the existing picked point using the actual frame's rendering matrices; its texture, highlighting and targeting stay intact. The crosshair can be kept centered instead. Invalid or off-screen projections fall back to the original centered draw, and Studio defers when another supported camera owner or Figura script controls the view.
 
 Collision uses near-plane corner rays plus an expanded-voxel sweep along the camera path. Incoming obstructions shorten the camera immediately; returning outward is smoothed. It does not orbit around walls to search for another position. Unloaded chunks and extreme unsupported display geometry use a close fallback.
@@ -34,7 +39,18 @@ The server sends only to clients advertising Studio's optional channel. The limi
 
 ## Verification and pack scope
 
-The [December 2 targeted follow-up](docs/FOLLOWUP.md) reuses the same candidate
+**Current candidate: beta.2, UI scope passed.**
+[Hosted run 46941183918](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46941183918)
+tested commit `88218c9ef527a87c6263a789da7e4130d3f34930` with exact retained
+Figura/Better Combat, all three retained camera JARs and the original Jackalope.
+The UI-only client/server case passed native input at 1280x800/GUI 2 and
+1280x720/GUI 3, with 23 original captures. The JAR is **84,146 bytes**, SHA-256
+`c66ac44f1209ea4041a9f36c906fad16807d94673f91984098644b63f9bbd4f5`.
+All 32 non-UI classes are byte-identical to beta.1. Read the
+[exact candidate, artifact and limits](docs/UI_VISIBILITY.md). Existing camera
+failures remain open; their unchanged cases were not rerun.
+
+The [December 2 targeted follow-up](docs/FOLLOWUP.md) uses the prior beta.1 candidate
 and closes active-combat F5, adding front/both-shoulder animation captures. Exact
 camera-owner comparisons now match across all 26 static frame pairs for SSR with
 its required Camera Fixes, Zume and their combined stack. Their original
@@ -43,7 +59,7 @@ failed. The follow-up is not an overall safe-coexistence pass and grants no
 camera-removal clearance. Its final artifact retains 96 original captures
 with their original source runs and the unchanged production JAR.
 
-**[Hosted run 46541752203](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203) passed:** 30 unit tests, three real client/server scenarios and 70 original framebuffer captures. The scenarios cover missing integrations/no companion, exact integrations with a synthetic obstruction, and the unchanged authorized Jackalope avatar. The verified JAR is 82,710 bytes, SHA-256 `fb5c9ab93f78582969bbdf6e2004bbde078b8500ca8f8609e8f7f8abc467dd46`. The [named evidence artifact](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203/artifacts/15436164018) contains the exact JAR, original screenshots, reports, logs and provenance. Read [the final verification report and limits](docs/VERIFICATION.md).
+**Prior beta.1 [hosted run 46541752203](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203) passed:** 30 unit tests, three real client/server scenarios and 70 original framebuffer captures. The scenarios cover missing integrations/no companion, exact integrations with a synthetic obstruction, and the unchanged authorized Jackalope avatar. That JAR is 82,710 bytes, SHA-256 `fb5c9ab93f78582969bbdf6e2004bbde078b8500ca8f8609e8f7f8abc467dd46`. The [named evidence artifact](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203/artifacts/15436164018) contains the exact prior JAR, original screenshots, reports, logs and provenance. These retained results keep their original binary identity; they are not new beta.2 runtime passes. Read [the verification report and limits](docs/VERIFICATION.md).
 
 All builds and game tests ran on standard free GitHub-hosted Ubuntu Actions. The smoke harness is a separate **test source set**, not part of the distributed JAR. It verifies the loaded production mod's physical JAR path and SHA-256 before driving native player inputs. Only the expressly authorized Jackalope avatar is published as test data; the historical private avatar, credentials, player saves and whole pack archives remain outside the repository.
 

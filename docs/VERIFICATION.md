@@ -2,7 +2,21 @@
 
 ## Current verification status
 
-The **unchanged candidate retains the passing baseline below**. A December 2
+**Beta.2 passed the scoped world-visible UI check** in
+[run 46941183918](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46941183918),
+tested commit `88218c9ef527a87c6263a789da7e4130d3f34930`. The new JAR is
+**84,146 bytes**, SHA-256
+`c66ac44f1209ea4041a9f36c906fad16807d94673f91984098644b63f9bbd4f5`.
+It changes only Viewpoint-owned screen presentation. Native input at normal and
+compact sizes passed with 23 original captures and unchanged exact integrations;
+all 32 non-UI classes match beta.1 byte for byte. The
+[UI report](UI_VISIBILITY.md) records the exact candidate, original images and
+limits. Unchanged collision/combat matrices were skipped. The retained results
+below continue to identify beta.1; they are not new beta.2 runtime results.
+
+## Retained beta.1 baseline and follow-up
+
+The **prior beta.1 candidate retains the passing baseline below**. A December 2
 follow-up passed active-combat F5 and front/both-shoulder animation coverage.
 Final [run 46849548919](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46849548919),
 test commit `c9165e4188141fb5bb32f36a05b5a02b9a82f6dd`, completes 26 matching
@@ -20,7 +34,7 @@ passed. The run produced **70 original framebuffer captures**; the downloaded
 JAR and all 70 PNG hashes were checked against the manifest. Representative
 original camera, UI and Jackalope captures were visually reviewed.
 
-Production source is unchanged from `a30024953dc7fa652de8800f16ad55e900b01d28`.
+The beta.1 production source is unchanged from `a30024953dc7fa652de8800f16ad55e900b01d28`.
 That original baseline test commit changes only the hosted driver's avatar-reselection check
 and evidence wording. Its production JAR is byte-identical to the preceding
 run's binary. This is a tested beta candidate for the documented scope, not
@@ -43,7 +57,7 @@ Jackalope views, attacks, bow use and cap reconnect. It stopped at the final
 test-driver assertion about explicitly selecting the avatar again. That failed
 run is diagnostic evidence, not an overall passing acceptance run.
 
-## Exact verified production artifact
+## Exact retained beta.1 production artifact
 
 - Filename: `Viewpoint-Figura-Support-Studio-1.21.1-neoforge-0.1.0-beta.1.jar`
 - Size: **82,710 bytes**
