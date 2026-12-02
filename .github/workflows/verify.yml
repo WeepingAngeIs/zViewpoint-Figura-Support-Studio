@@ -1,4 +1,5 @@
 name: Free hosted Viewpoint Studio verification
+run-name: Viewpoint UI visibility at normal and compact sizes
 on:
   push:
     branches: [codex/viewpoint-studio-1.21.1]
