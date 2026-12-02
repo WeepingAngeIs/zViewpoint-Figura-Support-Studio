@@ -3,9 +3,13 @@
 ## Current verification status
 
 The **unchanged candidate retains the passing baseline below**. A December 2
-follow-up passed active-combat F5 and front/both-shoulder animation coverage,
-but the camera-owner matrix has a strict wall-collision failure that also occurs
-with Studio absent. It is not an overall passing compatibility run. The
+follow-up passed active-combat F5 and front/both-shoulder animation coverage.
+Final [run 46849548919](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46849548919),
+test commit `c9165e4188141fb5bb32f36a05b5a02b9a82f6dd`, completes 26 matching
+static comparisons for exact SSR/Camera Fixes, Zume and their combined stack.
+All three pairs retain a strict wall-clearance failure with and without Studio.
+Its 96 original captures include 27 new frames and 69 reused frames with their
+original run/commit identity. It is not an overall passing compatibility run. The
 [follow-up record](FOLLOWUP.md) identifies original runs, retained diagnostic
 failures and remaining safety limits; no camera-removal clearance is granted.
 
@@ -17,7 +21,7 @@ JAR and all 70 PNG hashes were checked against the manifest. Representative
 original camera, UI and Jackalope captures were visually reviewed.
 
 Production source is unchanged from `a30024953dc7fa652de8800f16ad55e900b01d28`.
-The final test commit changes only the hosted driver's avatar-reselection check
+That original baseline test commit changes only the hosted driver's avatar-reselection check
 and evidence wording. Its production JAR is byte-identical to the preceding
 run's binary. This is a tested beta candidate for the documented scope, not
 certification to replace cameras in the full live pack.

@@ -35,10 +35,13 @@ The server sends only to clients advertising Studio's optional channel. The limi
 ## Verification and pack scope
 
 The [December 2 targeted follow-up](docs/FOLLOWUP.md) reuses the same candidate
-and closes active-combat F5 plus front/both-shoulder animation coverage. Exact
-camera-owner comparisons retain a strict native-wall collision failure, also
-present with Studio absent. The follow-up is not an overall safe-coexistence
-pass and grants no camera-removal clearance.
+and closes active-combat F5, adding front/both-shoulder animation captures. Exact
+camera-owner comparisons now match across all 26 static frame pairs for SSR with
+its required Camera Fixes, Zume and their combined stack. Their original
+native-wall clearance failures also occur with Studio absent and remain
+failed. The follow-up is not an overall safe-coexistence pass and grants no
+camera-removal clearance. Its final artifact retains 96 original captures
+with their original source runs and the unchanged production JAR.
 
 **[Hosted run 46541752203](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203) passed:** 30 unit tests, three real client/server scenarios and 70 original framebuffer captures. The scenarios cover missing integrations/no companion, exact integrations with a synthetic obstruction, and the unchanged authorized Jackalope avatar. The verified JAR is 82,710 bytes, SHA-256 `fb5c9ab93f78582969bbdf6e2004bbde078b8500ca8f8609e8f7f8abc467dd46`. The [named evidence artifact](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203/artifacts/15436164018) contains the exact JAR, original screenshots, reports, logs and provenance. Read [the final verification report and limits](docs/VERIFICATION.md).
 

@@ -7,17 +7,102 @@ The original 30 unit tests, no-integration fallback, cap/reconnect, collision,
 native settings and prior Jackalope results remain that run's evidence. They are
 not repeated or relabeled as new tests.
 
-The hosted workflow downloads that exact artifact, checks its bytes and hash,
-and compiles the excluded follow-up fixture against unchanged production APIs.
+## Result: December 2, 2026
+
+**Active Better Combat/F5 passed. All 26 static camera comparisons matched.
+Strict native-owner wall safety remains blocked. No removal clearance.**
+
+The final targeted [run 46849548919](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46849548919)
+tested commit `c9165e4188141fb5bb32f36a05b5a02b9a82f6dd` on the existing
+`codex/viewpoint-studio-1.21.1` branch. It launched only the two unfinished
+Studio-present SSR/combined cases. The preceding completed cases were reused
+with their original status, source run, commit and image hashes.
+
+| Case | Original source run(s) | Original frames | Result |
+| --- | --- | ---: | --- |
+| Jackalope active-combat F5 | [46845481311](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46845481311), commit `7e09a22bba7b694743f287581cd331ab4a0e3ce3` | 17 | Client and server PASS; all four physical F5 transitions retain the same active attack instance across each individual transition |
+| Shoulder Surfing 5.2.0 + required SSR Camera Fixes 2.1.1 | Control: [46848215911](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46848215911), commit `a75718ac92f92a308473adc7866caf761d3950bb`; Studio: final run above | 23 | 7/7 static comparisons MATCH; both clients fail strict wall safety |
+| Zume 1.2.2 | Both clients: run 46845481311 above | 27 | 9/9 static comparisons MATCH; both clients fail strict wall safety |
+| All three exact camera JARs together | Control: run 46848215911 above; Studio: final run above | 29 | 10/10 static comparisons MATCH; both clients fail strict wall safety |
+
+The [consolidated evidence artifact](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46849548919/artifacts/15589665069)
+contains the unchanged 82,710-byte candidate, 96 original PNGs, source reports,
+logs and `coexistence-comparison.json`. There are **27 new captures and 69
+retained captures**, with original provenance preserved. The downloaded JAR and
+all 96 PNG hashes were checked. The artifact ZIP is 13,694,007 bytes, SHA-256
+`cf9f1c36479696722aaa6ec9a228e589f29622fdc4b06022b646be2e1fff7d2d`.
+The earlier green run's 70 captures remain separate baseline evidence.
+
+### What the comparisons establish
+
+The exact client JARs and camera settings retained their native F5 cycle,
+shoulder swap and camera ownership with Studio present. Studio's assigned
+zoom/shoulder inputs did not alter them; its settings screen visibly reports
+the paused camera owners. Native target selection, interaction reach, FOV
+option and all 571 indexed avatar visibility entries match exactly in the
+compared frames. Camera/eye positions use a 0.03-block comparison tolerance;
+camera/player angles and rendered FOV use 0.05 degrees. Active attack frames
+and GUI frames are excluded from the static paired comparison; their pixels
+are not claimed identical across separate clients or animation times.
+
+Zume alone retains its actual 0.5-to-15-block distance range and 18.25-degree
+rendered FOV zoom. In the combined stack, SSR already owns the third-person
+position: Zume's distance controls leave its roughly 4.15993-block radial
+distance unchanged in both clients. Zume's first-person FOV zoom still works.
+Studio preserves this existing precedence; the combined case does not prove
+that Zume changes third-person distance while SSR owns it.
+
+Original opposite-shoulder control/Studio frames and the paused-settings frame
+were visually reviewed. The passing standalone combat case supplies the
+reviewed front and both-shoulder early/middle/late attack views, plus clear
+first-person frames before and after the cycle. Combat particles partly obscure
+the standalone front-late frame. Some native-owner front attack frames place
+the target zombie in front of the avatar; those frames alone do not establish
+its full appearance. Native attack state is recorded separately.
+Successive F5 transitions can occur during different attacks, and later held
+attacks can be air swings after the target dies. No animation was disabled.
+
+### Remaining strict collision blocker
+
+All six native-owner clients complete their controls and then fail the final
+solid-wall assertion, including every Studio-absent control. The near wall
+face is at `z=-1.0`:
+
+| Retained owner | Camera-center z, absent and present Studio | Independent collision result |
+| --- | ---: | --- |
+| SSR + required Camera Fixes | `-1.0086970329284668` | Eye-to-camera ray hits purple concrete; 0.075-block-radius camera volume overlaps it |
+| Zume | `-1.0066518783569336` | Same two strict checks fail |
+| Combined stack | `-1.0086970329284668` | Same two strict checks fail |
+
+The actual captured gameplay state is not a menu or spectator view. These
+measurements establish a strict camera-clearance failure in the retained
+owners; the original wall images alone do not establish visibly seeing through
+the wall. Matching the control does not clear that safety requirement.
+The comparison status is `BLOCKED_COLLISION` and the overall workflow remains
+**FAIL**. Their servers were terminated after the client failures and remain
+`RUNNING` in the original reports, not passing server completions. No production
+camera behavior, upstream JAR, settings file or collision assertion was changed
+to turn this result green.
+
+Figura, Better Combat, Player Animator, their compatibility bridge and shared
+libraries remain retained. SSR and its required addon remain paired; Zume and
+other existing camera helpers have no removal clearance. The full-pack,
+current-client and remote-observer gaps below remain open.
+
+## Evidence reuse
+
+The hosted workflow downloads the original green candidate artifact, checks its
+bytes and hash, and compiles the excluded follow-up fixture against unchanged
+production APIs.
 It does not rebuild the production JAR. It checks production source
 identity before using the reuse route. Any production-source change returns the
 workflow to a fresh build and its original baseline tests. An unavailable prior
 artifact is a blocker, not permission to substitute a new candidate.
 
-## New checks
+## Scope of the continuation
 
-- Physical F5 during the same active Better Combat animation instance, through
-  first person, rear, front and shoulder views and back to first person.
+- Physical F5 through first person, rear, front and shoulder views and back,
+  retaining the same active Better Combat animation across each individual input.
 - Original Jackalope front-facing and both-shoulder attack phase captures, with
   its selected local head rule retained and no third-person filtering.
 - Paired clients with Studio absent/present for exact Shoulder Surfing 5.2.0
@@ -38,7 +123,7 @@ not a private profile, address, player data or account. Their original hashes
 and lengths are recorded alongside them. Zume's documented configuration-path
 override directs its native settings loader into each disposable profile.
 
-## Scope limits
+## Fixture correction history
 
 The first targeted attempt, run
 [46834689334](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46834689334),
@@ -99,7 +184,7 @@ failures, not safe-collision passes. Their servers were terminated after the
 client failure, so server completion is not claimed. Repeating their completed
 controls would add no useful evidence.
 
-Only the four SSR/combined cases are relaunched with the corrected unique
+Only the four SSR/combined cases were relaunched with the corrected unique
 bindings, because the earlier opposite-shoulder frames contained Advancements
 and later side signs differed. The comparison now reports camera-behavior
 matching separately from collision safety. A matching unsafe native control
@@ -112,15 +197,16 @@ unobscured opposite-shoulder captures and the original strict wall failures.
 The unique-binding guard stopped the Studio-present clients before player
 entry because the fixture's `O` setting key also belonged to SSR Camera Fixes'
 native shoulder cycle. Studio's production settings key is unbound by default;
-this was a fixture assignment conflict. Only those two unfinished clients are
+this was a fixture assignment conflict. Only those two unfinished clients were
 relaunched, with `F9` for the fixture settings action. All completed evidence is
 retained with its original source run/commit, including across consolidated
 artifacts, and diagnostic failures remain failed.
 
-Until a hosted run and visual inspection complete, these are pending checks.
-Success would establish coexistence/deferral for the named cases, not permission
-to remove any existing camera JAR. SSR and its required addon remain paired.
-Figura, Better Combat, their animation bridge and shared dependencies remain.
+The final run above completed the corrected control comparisons and visual
+review. Its matching observations and failed collision status are reported
+separately. No already completed case needs another launch for this comparison.
+
+## Retained scope limits
 
 The original camera owners run on the client. SSR Camera Fixes' shared server
 crossbow helper and optional integrations are outside this follow-up. The
