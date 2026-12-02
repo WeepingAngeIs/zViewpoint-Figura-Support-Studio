@@ -9,11 +9,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public final class CycleScreen extends Screen {
+public final class CycleScreen extends WorldVisibleScreen {
     private final Screen parent;
     public CycleScreen(Screen parent) { super(Component.literal("Perspective cycle")); this.parent = parent; }
     @Override protected void init() {
-        int panelWidth = Math.min(460, width - 24), left = (width - panelWidth) / 2;
+        int panelWidth = contentWidth(), left = (width - panelWidth) / 2;
         List<CameraMode> ordered = new ArrayList<>(ClientRuntime.config().cycle);
         for (CameraMode mode : CameraMode.values()) if (!ordered.contains(mode)) ordered.add(mode);
         int rowHeight = Math.min(28, Math.max(21, (height - 115) / 4));
@@ -42,7 +42,9 @@ public final class CycleScreen extends Screen {
     @Override public void render(GuiGraphics graphics, int x, int y, float partialTick) {
         super.render(graphics, x, y, partialTick);
         graphics.drawCenteredString(font, title, width / 2, 15, 0xECDFFF);
-        graphics.drawCenteredString(font, font.plainSubstrByWidth("Choose views and order. First person always remains available.", width - 20), width / 2, 33, 0xB5C8EF);
+        var lines = font.split(Component.literal("Choose views and order. First person always remains available."), contentWidth() - 8);
+        for (int i = 0; i < Math.min(2, lines.size()); i++)
+            graphics.drawCenteredString(font, lines.get(i), width / 2, 31 + i * 10, 0xB5C8EF);
     }
     @Override public void onClose() { ClientRuntime.save(); minecraft.setScreen(parent); }
 }

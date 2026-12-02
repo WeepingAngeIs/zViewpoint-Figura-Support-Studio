@@ -1,0 +1,20 @@
+{
+  "purpose": "Only Viewpoint-owned in-game settings visibility and native input at normal and compact sizes; no native-owner collision rerun",
+  "baselineCommit": "6ec62ef604475165eb16c865ef03bc8ba6c23f03",
+  "previousReportCommit": "79d24b4acf9d9dd1e235185e8178588cecea2753",
+  "priorGreenRun": 46541752203,
+  "priorFollowupRun": 46849548919,
+  "priorFilename": "Viewpoint-Figura-Support-Studio-1.21.1-neoforge-0.1.0-beta.1.jar",
+  "priorBytes": 82710,
+  "priorSha256": "fb5c9ab93f78582969bbdf6e2004bbde078b8500ca8f8609e8f7f8abc467dd46",
+  "candidateFilename": "Viewpoint-Figura-Support-Studio-1.21.1-neoforge-0.1.0-beta.2.jar",
+  "scenario": "ui-world-visible-exact-retained-cameras",
+  "cameraFixture": "combined",
+  "allowedProductionFiles": [
+    "src/main/java/dev/anya/viewpoint/client/StudioScreen.java",
+    "src/main/java/dev/anya/viewpoint/client/CycleScreen.java",
+    "src/main/java/dev/anya/viewpoint/client/FiguraScreen.java",
+    "src/main/java/dev/anya/viewpoint/client/WorldVisibleScreen.java"
+  ],
+  "priorEvidencePolicy": "Prior results retain their beta.1 JAR identity. Unchanged non-UI class bytes are compared before testing beta.2. Native-owner collision and unavailable exact companion 1766517/9807756 remain separate blockers."
+}

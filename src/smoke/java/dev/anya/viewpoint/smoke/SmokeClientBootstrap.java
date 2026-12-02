@@ -9,7 +9,8 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class SmokeClientBootstrap {
     public SmokeClientBootstrap() {
         PackagedArtifact.hostedOnly();
-        if (Boolean.getBoolean("viewpointstudio.smoke.followup")) NeoForge.EVENT_BUS.register(FollowupClient.class);
+        if (Boolean.getBoolean("viewpointstudio.smoke.uiVisibility")) NeoForge.EVENT_BUS.register(UiVisibilityClient.class);
+        else if (Boolean.getBoolean("viewpointstudio.smoke.followup")) NeoForge.EVENT_BUS.register(FollowupClient.class);
         else NeoForge.EVENT_BUS.register(ClientSmoke.class);
     }
 }

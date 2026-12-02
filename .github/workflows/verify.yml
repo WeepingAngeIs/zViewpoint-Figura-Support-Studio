@@ -18,19 +18,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Select targeted reuse only while production sources match the green candidate
+      - name: Select UI-only verification or exact prior-candidate reuse
         id: scope
         run: |
           python3 - <<'PY'
           import json, os, subprocess
           from pathlib import Path
           plan = json.loads(Path('ci/followup.json').read_text())
+          ui = Path('ci/ui-visibility.json').is_file()
           result = subprocess.run(['git', 'diff', '--quiet', plan['candidateTestedCommit'], 'HEAD', '--',
                                    'src/main', 'gradle.properties', 'settings.gradle', 'LICENSE'])
           if result.returncode not in (0, 1):
               raise SystemExit('Could not verify candidate source identity')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write('followup=' + str(result.returncode == 0).lower() + '\n')
+              output.write('ui=' + str(ui).lower() + '\n')
+              output.write('followup=' + str(result.returncode == 0 and not ui).lower() + '\n')
               reuse = plan.get('reuseFollowupEvidence', {})
               output.write('reuse_run=' + str(reuse.get('runId', '')) + '\n')
               output.write('reuse_name=' + reuse.get('artifactName', '') + '\n')
@@ -43,8 +45,8 @@ jobs:
           run-id: ${{ steps.scope.outputs.reuse_run }}
           github-token: ${{ github.token }}
           path: build/reused-followup
-      - name: Reuse prior green packaged candidate and evidence
-        if: steps.scope.outputs.followup == 'true'
+      - name: Load prior green candidate for reuse or byte comparison
+        if: steps.scope.outputs.followup == 'true' || steps.scope.outputs.ui == 'true'
         uses: actions/download-artifact@v4
         with:
           name: Viewpoint-Studio-evidence-46541752203-6ec62ef604475165eb16c865ef03bc8ba6c23f03
@@ -52,20 +54,23 @@ jobs:
           github-token: ${{ github.token }}
           path: build/reused-green
       - name: Verify exact prior candidate before loading it
-        if: steps.scope.outputs.followup == 'true'
+        if: steps.scope.outputs.followup == 'true' || steps.scope.outputs.ui == 'true'
+        env:
+          STUDIO_REUSE_PRODUCTION_JAR: ${{ steps.scope.outputs.followup }}
         run: |
           python3 - <<'PY'
-          import hashlib, json, shutil
+          import hashlib, json, os, shutil
           from pathlib import Path
           plan = json.loads(Path('ci/followup.json').read_text())
           jar = Path('build/reused-green/deliverables') / plan['filename']
           if jar.stat().st_size != plan['bytes'] or hashlib.sha256(jar.read_bytes()).hexdigest() != plan['sha256']:
               raise SystemExit('Exact prior candidate unavailable; no substitution allowed')
-          Path('build/libs').mkdir(parents=True, exist_ok=True)
-          shutil.copy2(jar, Path('build/libs') / jar.name)
+          if os.environ['STUDIO_REUSE_PRODUCTION_JAR'] == 'true':
+              Path('build/libs').mkdir(parents=True, exist_ok=True)
+              shutil.copy2(jar, Path('build/libs') / jar.name)
           Path('build/evidence').mkdir(parents=True, exist_ok=True)
           shutil.copyfile('build/reused-green/provenance.json', 'build/evidence/reused-green-provenance.json')
-          print('Reusing exact previously tested JAR:', plan['filename'], plan['sha256'])
+          print('Validated exact prior candidate:', plan['filename'], plan['sha256'])
           PY
       - uses: actions/setup-java@v4
         with:
@@ -76,9 +81,15 @@ jobs:
           gradle-version: '8.14.3'
           cache-read-only: false
       - name: Compile, policy tests and packaged production JAR
-        if: steps.scope.outputs.followup != 'true'
+        if: steps.scope.outputs.followup != 'true' && steps.scope.outputs.ui != 'true'
         id: build
         run: gradle --no-daemon build smokeClasses checkPackagedRuntime
+      - name: Package UI-only candidate without repeating the baseline matrices
+        if: steps.scope.outputs.ui == 'true'
+        run: |
+          python3 scripts/check_ui_scope.py source
+          gradle --no-daemon jar smokeClasses checkPackagedRuntime
+          python3 scripts/check_ui_scope.py packaged
       - name: Compile the excluded fixture against unchanged production APIs
         if: steps.scope.outputs.followup == 'true'
         run: gradle --no-daemon smokeClasses checkPackagedRuntime -PstudioCandidateJar=build/libs/Viewpoint-Figura-Support-Studio-1.21.1-neoforge-0.1.0-beta.1.jar
@@ -89,10 +100,10 @@ jobs:
       - name: Exact installed integration fixture
         run: python3 scripts/prepare_integrations.py
       - name: Exact audited camera owners and supplied camera settings
-        if: steps.scope.outputs.followup == 'true'
+        if: steps.scope.outputs.followup == 'true' || steps.scope.outputs.ui == 'true'
         run: python3 scripts/prepare_camera_fixtures.py
       - name: Actual packaged client and dedicated server scenarios
-        if: steps.scope.outputs.followup != 'true'
+        if: steps.scope.outputs.followup != 'true' && steps.scope.outputs.ui != 'true'
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           ALSOFT_DRIVERS: 'null'
@@ -103,10 +114,17 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           ALSOFT_DRIVERS: 'null'
         run: python3 scripts/hosted_followup.py
+      - name: Native Viewpoint UI with visible world at normal and compact sizes
+        if: steps.scope.outputs.ui == 'true'
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: python3 scripts/hosted_ui.py
       - name: Consolidate original framebuffer captures and provenance
         if: always()
         env:
           STUDIO_TARGETED_FOLLOWUP: ${{ steps.scope.outputs.followup }}
+          STUDIO_UI_VISIBILITY: ${{ steps.scope.outputs.ui }}
         run: python3 scripts/collect_evidence.py
       - name: One named evidence artifact
         if: always()

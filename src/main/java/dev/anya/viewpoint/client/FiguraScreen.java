@@ -10,13 +10,13 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.Locale;
 
-public final class FiguraScreen extends Screen {
+public final class FiguraScreen extends WorldVisibleScreen {
     private final Screen parent;
     private int firstRow;
     private String query = "";
     public FiguraScreen(Screen parent) { super(Component.literal("Figura first-person visibility")); this.parent = parent; }
     @Override protected void init() {
-        int panelWidth = Math.min(480, width - 24), left = (width - panelWidth) / 2;
+        int panelWidth = contentWidth(), left = (width - panelWidth) / 2;
         boolean filtering = ClientRuntime.config().figuraFiltering;
         addRenderableWidget(Button.builder(Component.literal("Local filter: " + (filtering ? "On" : "Off")), b -> {
             ClientRuntime.config().figuraFiltering = !filtering; ClientRuntime.save(); rebuildWidgets();
@@ -71,8 +71,8 @@ public final class FiguraScreen extends Screen {
     @Override public void render(GuiGraphics graphics, int x, int y, float partialTick) {
         super.render(graphics, x, y, partialTick);
         graphics.drawCenteredString(font, title, width / 2, 10, 0xECDFFF);
-        graphics.drawCenteredString(font, font.plainSubstrByWidth(FiguraSupport.status(), width - 20), width / 2, 25, 0xB5C8EF);
-        graphics.drawCenteredString(font, font.plainSubstrByWidth("Avatar scripts keep control; third person stays unchanged.", width - 20), width / 2, 39, 0xBAB6C6);
+        graphics.drawCenteredString(font, font.plainSubstrByWidth(FiguraSupport.status(), contentWidth() - 8), width / 2, 25, 0xB5C8EF);
+        graphics.drawCenteredString(font, font.plainSubstrByWidth("Avatar scripts keep control; third person stays unchanged.", contentWidth() - 8), width / 2, 39, 0xBAB6C6);
     }
     @Override public void onClose() { ClientRuntime.save(); minecraft.setScreen(parent); }
 }

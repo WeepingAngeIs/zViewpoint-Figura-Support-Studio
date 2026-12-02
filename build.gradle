@@ -21,6 +21,7 @@ def withoutStudio = providers.gradleProperty('withoutStudio').getOrElse('false')
 def scenario = providers.gradleProperty('studioScenario').getOrElse('baseline')
 def avatarFixture = providers.gradleProperty('studioAvatar').getOrElse('synthetic')
 def followupFixture = providers.gradleProperty('studioFollowup').getOrElse('false')
+def uiFixture = providers.gradleProperty('studioUiVisibility').getOrElse('false')
 def cameraFixture = providers.gradleProperty('studioCameraFixture').getOrElse('none')
 def fixtureRoot = providers.gradleProperty('studioProfileRoot').getOrElse('.')
 
@@ -55,6 +56,7 @@ neoForge {
             systemProperty 'viewpointstudio.smoke.withoutStudio', Boolean.toString(withoutStudio)
             systemProperty 'viewpointstudio.smoke.integrations', Boolean.toString(integrationFixture)
             systemProperty 'viewpointstudio.smoke.followup', followupFixture
+            systemProperty 'viewpointstudio.smoke.uiVisibility', uiFixture
             systemProperties.put('viewpointstudio.smoke.expectedJar', productionJarFile.map { it.asFile.absolutePath })
             jvmArgument '-Xmx2G'
         }
@@ -69,6 +71,7 @@ neoForge {
             systemProperty 'viewpointstudio.smoke.integrations', Boolean.toString(integrationFixture)
             systemProperty 'viewpointstudio.smoke.withoutStudio', Boolean.toString(withoutStudio)
             systemProperty 'viewpointstudio.smoke.followup', followupFixture
+            systemProperty 'viewpointstudio.smoke.uiVisibility', uiFixture
             systemProperty 'viewpointstudio.smoke.cameraFixture', cameraFixture
             if (followupFixture == 'true')
                 systemProperty 'zume.configPathOverride', file("${fixtureRoot}/run-ci-client/config/zume.json5").absolutePath

@@ -21,6 +21,9 @@ final class PhysicalInput {
     static void mouseUp() { command("mouseup", "1"); }
     static void rightDown() { command("mousedown", "3"); }
     static void rightUp() { command("mouseup", "3"); }
+    static void moveAway() { command("mousemove", "--window", windowId(), "8", "8"); }
+    static void scroll(boolean down) { command("click", down ? "5" : "4"); }
+    static void resize(int width, int height) { command("windowsize", windowId(), Integer.toString(width), Integer.toString(height)); }
     static void click(AbstractWidget widget) {
         var mc = Minecraft.getInstance();
         if (mc.screen == null || !widget.visible || !widget.active) throw new IllegalStateException("Fixture tried to click an inactive native widget");

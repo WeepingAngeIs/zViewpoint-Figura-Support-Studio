@@ -15,15 +15,15 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 
-public final class StudioScreen extends Screen {
+public final class StudioScreen extends WorldVisibleScreen {
     private final Screen parent;
     private final List<Consumer<Integer>> rows = new ArrayList<>();
     private int firstRow, visibleRows, left, panelWidth;
     public StudioScreen(Screen parent) { super(Component.literal("Viewpoint Figura Support Studio")); this.parent = parent; }
 
     @Override protected void init() {
-        panelWidth = Math.max(230, Math.min(460, width - 24)); left = (width - panelWidth) / 2;
-        visibleRows = Math.max(2, (height - 108) / 24);
+        panelWidth = contentWidth(); left = (width - panelWidth) / 2;
+        visibleRows = Math.max(2, (height - 114) / 24);
         var c = ClientRuntime.config(); rows.clear();
         rows.add(y -> toggle(y, "Studio camera", c.enabled, value -> { c.enabled = value; CameraController.reset(); }, "Use Studio's configurable perspective cycle and camera controls."));
         rows.add(y -> toggle(y, "Visible first-person body", c.visibleBody, value -> c.visibleBody = value,
@@ -41,7 +41,7 @@ public final class StudioScreen extends Screen {
         rows.add(y -> button(y, "Assign Studio controls", () -> minecraft.setScreen(new KeyBindsScreen(this, minecraft.options))));
         rows.add(y -> button(y, "Vanilla reset", () -> { ClientRuntime.vanillaReset(); rebuildWidgets(); }));
         firstRow = Math.max(0, Math.min(firstRow, Math.max(0, rows.size() - visibleRows)));
-        for (int i = 0; i < visibleRows && firstRow + i < rows.size(); i++) rows.get(firstRow + i).accept(62 + 24 * i);
+        for (int i = 0; i < visibleRows && firstRow + i < rows.size(); i++) rows.get(firstRow + i).accept(68 + 24 * i);
         int footer = height - 28;
         Button up = addRenderableWidget(Button.builder(Component.literal("Previous"), b -> page(-visibleRows)).bounds(left, footer, 85, 20).build());
         up.active = firstRow > 0;
@@ -74,7 +74,9 @@ public final class StudioScreen extends Screen {
         graphics.drawCenteredString(font, cap + " · " + ClientRuntime.mode().label(), width / 2, 29, 0xB5C8EF);
         String warning = ClientRuntime.warning();
         String line = warning.isEmpty() ? "F5 uses your existing binding. Assign extra keys under Controls." : warning;
-        graphics.drawCenteredString(font, font.plainSubstrByWidth(line, width - 18), width / 2, 44, warning.isEmpty() ? 0xBAB6C6 : 0xFFCD89);
+        var lines = font.split(Component.literal(line), panelWidth - 8);
+        for (int i = 0; i < Math.min(2, lines.size()); i++)
+            graphics.drawCenteredString(font, lines.get(i), width / 2, 44 + i * 10, warning.isEmpty() ? 0xBAB6C6 : 0xFFCD89);
     }
     @Override public void onClose() { ClientRuntime.save(); minecraft.setScreen(parent); }
 

@@ -97,6 +97,27 @@ def main():
             'Coexistence passes, if obtained, establish deferral for these cases only. They do not certify camera removal, SSR replacement parity, its server crossbow helper, optional integrations, shaders, controllers or other avatar models.',
             'Headless server logs have no screenshots. Every PNG is an actual client framebuffer capture tied to its run and loaded-JAR evidence. No second player/avatar backend observer is exercised.',
         ]
+    if os.environ.get('STUDIO_UI_VISIBILITY') == 'true':
+        report['scope'] = ('UI-only verification of the new packaged beta.2 candidate in an actual connected Minecraft client. '
+                           'Exact retained Figura/Better Combat/bridge/libraries, SSR plus required Camera Fixes, and Zume are loaded unchanged. '
+                           'Only Viewpoint settings, perspective-cycle and own Figura-part menus are exercised, at 1280x800 GUI scale 2 '
+                           'and 1280x720 GUI scale 3. Every PNG is an original framebuffer, including same-frame references before the overlay. '
+                           'No native-owner collision, Better Combat/F5 matrix, server cap or reconnect retest is run.')
+        report['uiPlan'] = load(ROOT / 'ci/ui-visibility.json')
+        report['uiScopeProof'] = load(OUTPUT / 'ui-scope-proof.json')
+        report['priorEvidence'] = {
+            'baselineRun': 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/46541752203',
+            'followupRun': 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/46849548919',
+            'policy': 'Prior passing and failed results retain their beta.1 JAR, commit and original captures. Non-UI class-byte identity is recorded separately; these are not claimed fresh beta.2 runtime tests.'}
+        report['limitations'] = [
+            'The old native-owner strict wall clearance failure remains open with and without Studio. No collision threshold or retained camera behavior was changed.',
+            'The unavailable exact companion 1766517/9807756 remains a separate full-pack parity blocker; no neighboring version is substituted.',
+            'This rendered exact-integration fixture is not the complete Unyielding pack or a current physical-client inventory.',
+            'Native UI interaction covers the three Viewpoint-owned screens at the two stated sizes; other mods and vanilla screens are not changed.',
+            'The one actual client uses the authorized unchanged Jackalope model; no second remote avatar observer, shader stack or physical controller is exercised.',
+            'Same-frame side-margin checks establish unchanged world pixels outside the panel; original captures still require human readability review.',
+            'Old combat, cap, reset and reconnect evidence remains attached to its original beta.1 candidate; it is not a new runtime result for beta.2.',
+        ]
     (OUTPUT / 'provenance.json').write_text(json.dumps(report, indent=2) + '\n')
     lines = ['# Viewpoint Studio hosted evidence', '', f'- Run: {run}', f'- Commit: `{report["commit"]}`', '',
              report['scope'], '', '## Exact packaged JAR', '', '| File | Bytes | SHA-256 |', '|---|---:|---|']
