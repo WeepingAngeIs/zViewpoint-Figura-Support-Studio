@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.neoforged.fml.ModList;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -134,9 +135,9 @@ public final class RealAvatarFixture {
                 throw new IllegalStateException("Native loader did not retain all nine original Lua files");
             if (nbt.getList("animations", Tag.TAG_COMPOUND).size() != 36)
                 throw new IllegalStateException("Native loader did not retain all 36 original model animations");
-            if (FiguraSupport.listCurrentParts().size() < 400) return false;
+            if (visibility().size() < 400) return false;
             resolveHead();
-            return !FiguraSupport.currentAvatarKey().isBlank();
+            return !hasStudio() || !FiguraSupport.currentAvatarKey().isBlank();
         } catch (ReflectiveOperationException e) {
             failure = e.toString();
             throw new IllegalStateException("Native Jackalope avatar readiness query failed", e);
@@ -161,8 +162,9 @@ public final class RealAvatarFixture {
     public static String selectedPath() { if (headPath.isEmpty()) resolveHead(); return headPath; }
     public static String selectedHeadPath() { return selectedPath(); }
     public static String searchTerm() { return "model/whole/body/head"; }
-    public static long filteredCount() { return FiguraSupport.filteredPartCount(); }
-    public static long hookCount() { return FiguraSupport.hookInvocationCount(); }
+    private static boolean hasStudio() { return ModList.get().isLoaded("viewpointstudio"); }
+    public static long filteredCount() { return hasStudio() ? FiguraSupport.filteredPartCount() : 0; }
+    public static long hookCount() { return hasStudio() ? FiguraSupport.hookInvocationCount() : 0; }
 
     /** Direct read of Better Combat's active attack layer, independent of camera perspective. */
     public static boolean attackActive() { return Boolean.TRUE.equals(attackState().get("active")); }
@@ -191,6 +193,7 @@ public final class RealAvatarFixture {
             Class<?> animationApi = Class.forName("dev.kosmx.playerAnim.api.layered.IAnimation");
             boolean active = (boolean) animationApi.getMethod("isActive").invoke(animation);
             state.put("active", active);
+            state.put("identity", System.identityHashCode(animation));
             state.put("class", animation.getClass().getName());
             Class<?> keyframe = Class.forName("dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer");
             if (keyframe.isInstance(animation)) {
@@ -225,11 +228,11 @@ public final class RealAvatarFixture {
         data.put("nativeAvatarReplacedAfterClick", replacedAfterClick);
         data.put("wardrobeClickAttempts", clickAttempts);
         data.put("error", failure);
-        data.put("avatarContentHash", FiguraSupport.currentAvatarKey());
-        data.put("support", FiguraSupport.status());
-        data.put("scriptedCamera", FiguraSupport.hasScriptedCamera());
+        data.put("avatarContentHash", hasStudio() ? FiguraSupport.currentAvatarKey() : "Studio absent: original source-file hashes identify this control avatar");
+        data.put("support", hasStudio() ? FiguraSupport.status() : "Studio absent by design");
+        data.put("scriptedCamera", hasStudio() ? FiguraSupport.hasScriptedCamera() : null);
         data.put("headSelectionPath", headPath);
-        data.put("parts", FiguraSupport.listCurrentParts());
+        data.put("parts", hasStudio() ? FiguraSupport.listCurrentParts() : new ArrayList<>(visibility().keySet()));
         data.put("filterHookCalls", hookCount());
         data.put("filteredParts", filteredCount());
         data.put("attack", attackState());
@@ -273,7 +276,7 @@ public final class RealAvatarFixture {
     }
 
     private static void resolveHead() {
-        List<String> paths = FiguraSupport.listCurrentParts().stream().map(FiguraSupport.PartChoice::path)
+        List<String> paths = visibility().keySet().stream()
                 .filter(path -> path.endsWith(HEAD_SUFFIX)).toList();
         if (paths.size() != 1) throw new IllegalStateException("Expected exactly one authored Jackalope head branch, got " + paths);
         headPath = paths.getFirst();

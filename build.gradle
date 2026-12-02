@@ -11,12 +11,18 @@ repositories {
     mavenCentral()
     maven { url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
 }
-def productionJarFile = tasks.named('jar', Jar).flatMap { it.archiveFile }
+def suppliedCandidate = providers.gradleProperty('studioCandidateJar')
+def productionJarFile = suppliedCandidate.isPresent()
+        ? layout.file(suppliedCandidate.map { file(it) })
+        : tasks.named('jar', Jar).flatMap { it.archiveFile }
 def integrationFixture = providers.gradleProperty('studioIntegrations').getOrElse('false').toBoolean()
 def clientFixture = providers.gradleProperty('studioClient').getOrElse('false').toBoolean()
 def withoutStudio = providers.gradleProperty('withoutStudio').getOrElse('false').toBoolean()
 def scenario = providers.gradleProperty('studioScenario').getOrElse('baseline')
 def avatarFixture = providers.gradleProperty('studioAvatar').getOrElse('synthetic')
+def followupFixture = providers.gradleProperty('studioFollowup').getOrElse('false')
+def cameraFixture = providers.gradleProperty('studioCameraFixture').getOrElse('none')
+def fixtureRoot = providers.gradleProperty('studioProfileRoot').getOrElse('.')
 
 sourceSets {
     smoke {
@@ -42,12 +48,13 @@ neoForge {
             server()
             sourceSet = sourceSets.smoke
             loadedMods = [mods.viewpointstudio_smoke]
-            gameDirectory = file('run-ci-server')
+            gameDirectory = file("${fixtureRoot}/run-ci-server")
             programArgument '--nogui'
             systemProperty 'viewpointstudio.smoke', 'true'
             systemProperty 'viewpointstudio.smoke.scenario', scenario
             systemProperty 'viewpointstudio.smoke.withoutStudio', Boolean.toString(withoutStudio)
             systemProperty 'viewpointstudio.smoke.integrations', Boolean.toString(integrationFixture)
+            systemProperty 'viewpointstudio.smoke.followup', followupFixture
             systemProperties.put('viewpointstudio.smoke.expectedJar', productionJarFile.map { it.asFile.absolutePath })
             jvmArgument '-Xmx2G'
         }
@@ -55,11 +62,16 @@ neoForge {
             client()
             sourceSet = sourceSets.smoke
             loadedMods = [mods.viewpointstudio_smoke]
-            gameDirectory = file('run-ci-client')
+            gameDirectory = file("${fixtureRoot}/run-ci-client")
             programArguments.addAll '--username', 'ViewpointProbe', '--width', '1280', '--height', '800'
             systemProperty 'viewpointstudio.smoke', 'true'
             systemProperty 'viewpointstudio.smoke.scenario', scenario
             systemProperty 'viewpointstudio.smoke.integrations', Boolean.toString(integrationFixture)
+            systemProperty 'viewpointstudio.smoke.withoutStudio', Boolean.toString(withoutStudio)
+            systemProperty 'viewpointstudio.smoke.followup', followupFixture
+            systemProperty 'viewpointstudio.smoke.cameraFixture', cameraFixture
+            if (followupFixture == 'true')
+                systemProperty 'zume.configPathOverride', file("${fixtureRoot}/run-ci-client/config/zume.json5").absolutePath
             systemProperty 'viewpointstudio.smoke.avatar', avatarFixture
             systemProperty 'viewpointstudio.smoke.avatarZip', file('fixtures/avatar/jackalope-purple.zip').absolutePath
             systemProperties.put('viewpointstudio.smoke.expectedJar', productionJarFile.map { it.asFile.absolutePath })
@@ -70,7 +82,7 @@ neoForge {
 dependencies {
     // Optional integrations are exact, hash-checked original downloads prepared
     // only on the hosted runner. They are never bundled into Studio.
-    if (!withoutStudio) smokeRuntimeOnly files(tasks.named('jar'))
+    if (!withoutStudio) smokeRuntimeOnly files(productionJarFile)
     if (integrationFixture) {
         smokeRuntimeOnly fileTree('build/integration-mods') {
             include '*.jar'
@@ -79,6 +91,8 @@ dependencies {
             if (!clientFixture) exclude 'figura*.jar'
         }
     }
+    if (clientFixture && cameraFixture != 'none')
+        smokeRuntimeOnly fileTree("build/camera-fixtures/${cameraFixture}") { include '*.jar' }
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -97,7 +111,8 @@ jar {
     manifest { attributes('Implementation-Version': project.version, 'Implementation-Title': 'Viewpoint Figura Support Studio') }
 }
 tasks.register('checkPackagedRuntime') {
-    dependsOn tasks.named('jar'), tasks.named('smokeClasses')
+    dependsOn tasks.named('smokeClasses')
+    if (!suppliedCandidate.isPresent()) dependsOn tasks.named('jar')
     doLast {
         def mainOutputs = sourceSets.main.output.files.collect { it.canonicalFile }.toSet()
         def smokeRuntime = sourceSets.smoke.runtimeClasspath.files.collect { it.canonicalFile }.toSet()

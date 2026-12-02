@@ -71,7 +71,7 @@ public final class ClientSmoke {
     private static String mode() { return ClientRuntime.mode().name(); }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
-        if (!Boolean.getBoolean("viewpointstudio.smoke") || finished) return;
+        if (!Boolean.getBoolean("viewpointstudio.smoke") || Boolean.getBoolean("viewpointstudio.smoke.followup") || finished) return;
         try {
             if (!initialized) { initialized = true; initialize(); started = stepStarted = System.nanoTime(); }
             age++;

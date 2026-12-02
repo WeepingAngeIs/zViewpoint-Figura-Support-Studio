@@ -37,7 +37,7 @@ final class PackagedArtifact {
 
     static Map<String, String> integrations() {
         Map<String, String> result = new LinkedHashMap<>();
-        for (String id : new String[]{"figura", "bettercombat", "playeranimator", "figura_bettercombatpal_compat", "cloth_config", "architectury"})
+        for (String id : new String[]{"figura", "bettercombat", "playeranimator", "figura_bettercombatpal_compat", "cloth_config", "architectury", "shouldersurfing", "ssrcamerafixes", "zume"})
             ModList.get().getModContainerById(id).ifPresent(mod -> result.put(id, mod.getModInfo().getVersion().toString()));
         return result;
     }

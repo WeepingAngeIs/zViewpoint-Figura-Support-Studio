@@ -87,9 +87,12 @@ public final class SmokeMod {
                 })))
                 .then(Commands.literal("finish").executes(context -> {
                     try {
-                        if (joins < 2) throw new IllegalStateException("Actual reconnect was not observed on the server");
+                        boolean followup = Boolean.getBoolean("viewpointstudio.smoke.followup");
+                        if (joins < (followup ? 1 : 2)) throw new IllegalStateException("Required actual player connection was not observed on the server");
                         finished = true;
-                        write("PASS", "Real packaged server/absent companion, actual joined player, synthetic scenes and reconnect observed; no headless screenshot.");
+                        write("PASS", followup
+                                ? "Targeted hosted follow-up: actual joined player and original scenes; reconnect evidence reused from the pinned prior green run. No headless screenshot."
+                                : "Real packaged server/absent companion, actual joined player, synthetic scenes and reconnect observed; no headless screenshot.");
                         context.getSource().getServer().halt(false);
                         return 1;
                     } catch (Exception error) { throw new IllegalStateException(error); }

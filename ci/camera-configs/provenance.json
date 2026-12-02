@@ -1,0 +1,20 @@
+[
+  {
+    "file": "shouldersurfing-client.toml",
+    "sha256": "87aca893f9f78d57e455779fec7c0912184e91dbd63aa1a90f281820dfb28079",
+    "bytes": 20477,
+    "source": "Unchanged camera-only settings from the previously supplied Unyielding 1.0.15 export; no current physical-client claim."
+  },
+  {
+    "file": "ssrcamerafixes-client.toml",
+    "sha256": "a1b7cd9dcc6cea18bf9efe50d07b8a443100d5d3eb9eba5d22122fe587b589ea",
+    "bytes": 436,
+    "source": "Unchanged camera-only settings from the previously supplied Unyielding 1.0.15 export; no current physical-client claim."
+  },
+  {
+    "file": "zume.json5",
+    "sha256": "8e23412c587a2350337de184b152a297778b3760f8b40dc5c2aac29f4b7a8cd3",
+    "bytes": 2405,
+    "source": "Unchanged camera-only settings from the previously supplied Unyielding 1.0.15 export; no current physical-client claim."
+  }
+]

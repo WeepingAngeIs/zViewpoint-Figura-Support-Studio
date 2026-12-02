@@ -52,6 +52,7 @@ def main():
         outcome['serverStatus'] = server.get('status') if server else 'NOT_RUN_OR_INCOMPLETE'
         outcome['clientJarVerified'] = bool(client and client.get('loadedArtifact', {}).get('sha256') in {j['sha256'] for j in jars}
                                          and client.get('loadedArtifact', {}).get('verified') is True)
+        outcome['clientStudioAbsentByDesign'] = bool(client and client.get('loadedArtifact', {}).get('absenceByDesign') is True)
         outcome['avatarEvidence'] = (client or {}).get('avatarFixture')
         for entry in (client or {}).get('screenshots', []):
             source = scenario / 'client/evidence' / entry['filename']
@@ -73,6 +74,26 @@ def main():
                               'Active attack phase captures can come from different successive physical held-input attacks; native attack activity and keyframe progress are recorded for each actual frame.',
                               'The real-avatar scenario records native Figura state after cap reconnection and before any explicit Wardrobe re-selection, then clicks the same avatar to test local rule persistence. Studio does not add automatic avatar reload.',
                               'Other-client avatar visibility is checked through unchanged model visibility state and local third-person rendering; no real remote account/avatar backend is exercised.']}
+    if os.environ.get('STUDIO_TARGETED_FOLLOWUP') == 'true':
+        plan = load(ROOT / 'ci/followup.json')
+        report['scope'] = ('Targeted hosted follow-up loading the identical prior green production JAR through the NeoForge development launcher. '
+                           'Original authorized Jackalope avatar and exact integration JARs retained. One active-combat F5 scenario and three '
+                           'paired camera-owner comparisons: exact SSR plus required Camera Fixes, exact Zume, and both together, each with Studio absent and present. '
+                           'Only the excluded test driver was compiled; previous baseline tests are reused, not rerun. Standard free GitHub-hosted runner only.')
+        report['reusedCandidate'] = plan
+        report['reusedGreenRun'] = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + str(plan['priorGreenRun'])
+        report['coexistenceComparisons'] = load(OUTPUT / 'coexistence-comparison.json')
+        report['limitations'] = [
+            'This is not full Unyielding pack parity or a current physical-client inventory. The prior full-pack gap, including exact unavailable companion pin 1766517/9807756, remains.',
+            'The three camera configuration files match the supplied 1.0.15 export byte for byte before native loading. Their provenance is included. This is not a claim about current live settings.',
+            'The unchanged authorized Jackalope avatar is selected through native Figura Wardrobe. No historical private avatar, account, live/TEST profile, or private log is used.',
+            'Coexistence uses a dedicated server without Studio, isolating camera-owner behavior. Server cap, clearing and reconnect tests are reused from the exact same JAR in the prior green run.',
+            'Controls are physical hosted XTEST keyboard/mouse inputs. Test-only key assignments, scene commands and initial head-filter settings are disclosed fixture setup.',
+            'Same-animation F5 captures record native animation identity immediately before the physical input and in the actual captured frame. Separate phase captures may come from successive held-input attacks.',
+            'Paired control captures are original frames from separate runs, not pixel-identical snapshots. Numeric camera, target, reach, actual rendered FOV and native part visibility comparisons are in coexistence-comparison.json.',
+            'Coexistence passes, if obtained, establish deferral for these cases only. They do not certify camera removal, SSR replacement parity, its server crossbow helper, optional integrations, shaders, controllers or other avatar models.',
+            'Headless server logs have no screenshots. Every PNG is an actual client framebuffer capture tied to its run and loaded-JAR evidence. No second player/avatar backend observer is exercised.',
+        ]
     (OUTPUT / 'provenance.json').write_text(json.dumps(report, indent=2) + '\n')
     lines = ['# Viewpoint Studio hosted evidence', '', f'- Run: {run}', f'- Commit: `{report["commit"]}`', '',
              report['scope'], '', '## Exact packaged JAR', '', '| File | Bytes | SHA-256 |', '|---|---:|---|']
