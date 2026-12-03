@@ -22,7 +22,23 @@ captures, clear returned first person, unchanged third-person filtering count
 and original Lua health passed. The existing approved gameplay driver, source,
 dependencies and Jackalope were unchanged; no production JAR was rebuilt.
 See [the exact beta.2 combat result](BETA2_COMBAT_F5.md). Other camera owners,
-their collision cases, UI, cap and reconnect matrices were not rerun.
+their collision cases, UI, cap and reconnect matrices were not rerun by that
+combat check.
+
+**The exact beta.2 SSR fallback OFF/ON comparison is complete, with PARTIAL
+results and failed strict-clearance acceptance** in
+[run 47089742394](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/47089742394),
+test commit `f1d0c6e2742b89e89c6c3f88faa789a1c6b14be5`. Both clients and servers
+completed successfully, producing 11 original captures with the unchanged
+candidate and exact SSR 5.2.0 / required Camera Fixes 2.1.1. Enabling only the
+documented constrained-space fallback clears the settled first-person view and
+automatically restores the selected shoulder view after native movement out.
+Ten enabled entry-transition frames still fail the camera-volume probe; six
+also fail the eye-to-camera line probe. No unsafe enabled exit was observed.
+The workflow therefore correctly fails acceptance. See
+[the exact result, hashes and original evidence](BETA2_SSR_FALLBACK.md).
+This completed comparison is not a repair of native collision or permission to
+remove cameras. No combined/Zume, combat, UI, cap or reconnect case was repeated.
 
 The retained results below continue to identify beta.1; they are not new beta.2
 runtime results.

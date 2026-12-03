@@ -16,8 +16,16 @@ captures and both client/server PASS. Four native F5 inputs retained their
 active attack object across each transition, with front/both-shoulder phases,
 clear returned first person and original Lua health. See
 [the exact combat result](BETA2_COMBAT_F5.md). Earlier matrix entries retain
-their beta.1 identity except the explicitly identified beta.2 UI and combat
-coverage below. Unrelated matrices were not repeated or relabeled.
+their beta.1 identity except the explicitly identified beta.2 UI, combat and
+SSR-fallback coverage below. Unrelated matrices were not repeated or relabeled.
+
+**The same beta.2 JAR completed the newly authorized SSR fallback OFF/ON check**
+in [run 47089742394](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/47089742394),
+test commit `f1d0c6e2742b89e89c6c3f88faa789a1c6b14be5`. Both clients/servers
+completed with 11 original captures. Fallback ON clears the settled wall view
+and automatically restores shoulder view after native movement out, but ten
+entry-transition frames fail strict clearance. The result is PARTIAL and the
+workflow fails acceptance. See [the exact result](BETA2_SSR_FALLBACK.md).
 
 **Hosted run [46541752203](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46541752203) passed all three defined runtime scenarios and 30 unit tests** for the exact packaged JAR at test commit `6ec62ef604475165eb16c865ef03bc8ba6c23f03`. Its 70 original captures and JAR hash were checked, and representative originals were visually reviewed. This matrix distinguishes those verification paths from remaining gaps; a passing fixture does not prove an untested path. The generated world, original synthetic Figura obstruction fixture and unchanged authorized Jackalope scenario are labeled separately. No existing live world or player files are used. See [the final verification report](VERIFICATION.md) for the binary, results and image interpretation.
 
@@ -49,6 +57,7 @@ failed diagnostics retain their failed status. See
 | Wall collision | Solid rear wall, both shoulders, independent COLLIDER line sweep and small camera-volume overlap check; camera rotation is preserved with default projected crosshair enabled | No runtime diagonal corner, fence, pane, stair, slab, moving block or ungenerated-chunk-edge scenario yet. Production also sweeps expanded visual-shape boxes. |
 | Ceiling collision | Low solid ceiling while looking down; camera pitch remains tied to player with default projected crosshair enabled | No exhaustive crouching/swimming/crawling/riding/lying-down matrix. |
 | Safe fallback around other camera owners | Exact SSR 5.2.0 plus required Camera Fixes 2.1.1, Zume 1.2.2 and the combined stack complete Studio-absent/present controls with the original avatar. All 26 static camera/target/reach/FOV/571-part visibility comparisons match; native owner controls and Studio's paused-settings UI are captured. | Strict native-wall collision fails in both clients of every pair; safe-collision acceptance remains blocked. In the combined stack SSR retains position ownership, so Zume's distance inputs do not move that camera in either client. Active attack frames are not paired as identical poses. First Person, Real Camera and Better Third Person remain static fallback checks. No removal clearance. |
+| SSR constrained-space fallback OFF/ON (direct beta.2 result) | Exact SSR 5.2.0 / required Camera Fixes 2.1.1, original Jackalope and unchanged beta.2 JAR; only the generated ON copy enables the supported flag. OFF reproduces the wall failure. ON switches to a clear settled first-person view and automatically returns to the selected shoulder view after native D/W movement, without F5 or a camera setter. Eleven original captures; both clients/servers complete. | PARTIAL: ten observed entry frames still fail the unchanged 0.075-block camera-volume probe; six also fail the eye-to-camera line. No unsafe enabled exit observed. Workflow correctly fails strict acceptance. One wall pose, Studio deferred; not native-collision repair, combined/Zume or full-pack acceptance, or removal clearance. This comparison is complete; do not repeat unchanged. |
 | Optional visible first-person body | Persisted setting enabled, vanilla downward view captured; actual Jackalope idle head/hair obstruction removed by its explicit local head rule | Avatar scripts may intentionally hide their own body. Jackalope's complete pose matrix is not tested. |
 | Figura obstruction filtering | Deliberately unfiltered synthetic-head and visor reference, head/branch filters enabled, actual render-hook counter and unchanged native visibility flags; native search and buttons toggle the visor branch's rule off and on | Current synthetic fixture does not prove all arbitrary part selections, duplicate names, avatar switching or preference persistence across a full client restart. |
 | Per-avatar settings UI | Physical input opens the native part editor, types a part-name query, edits its explicit rule and verifies compact GUI-scale-3 widget bounds | Mid-query editing, complete keyboard-only navigation and every parent/inherited-rule combination are not separately exercised. |

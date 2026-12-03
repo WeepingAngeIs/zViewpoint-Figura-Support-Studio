@@ -47,8 +47,8 @@ The UI-only client/server case passed native input at 1280x800/GUI 2 and
 1280x720/GUI 3, with 23 original captures. The JAR is **84,146 bytes**, SHA-256
 `c66ac44f1209ea4041a9f36c906fad16807d94673f91984098644b63f9bbd4f5`.
 All 32 non-UI classes are byte-identical to beta.1. Read the
-[exact candidate, artifact and limits](docs/UI_VISIBILITY.md). Existing camera
-failures remain open; their unchanged cases were not rerun.
+[exact candidate, artifact and limits](docs/UI_VISIBILITY.md). The UI check did
+not rerun native-camera collision cases.
 
 The exact same beta.2 JAR subsequently passed the single standalone
 Better Combat/F5 case in
@@ -61,6 +61,18 @@ animations; first-person filtering did not increase during third-person
 combat. Production, exact dependencies and the existing gameplay driver stayed
 unchanged. See [the exact result, artifact and limits](docs/BETA2_COMBAT_F5.md).
 This isolated case does not repeat or resolve other camera-owner checks.
+
+The unchanged beta.2 JAR also completed the authorized SSR **5.2.0** / Camera
+Fixes **2.1.1** constrained-space fallback OFF/ON comparison in
+[run 47089742394](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/47089742394),
+test commit `f1d0c6e2742b89e89c6c3f88faa789a1c6b14be5`, with 11 original captures.
+Fallback ON clears the settled first-person wall view and automatically restores
+the selected shoulder view after native movement out. **Ten entry-transition
+frames still fail strict clearance**, so the result is PARTIAL and the workflow
+correctly fails acceptance. The OFF control reproduces the failure. See
+[the exact comparison and remaining blocker](docs/BETA2_SSR_FALLBACK.md).
+No production JAR, original camera settings or dependencies were changed;
+combined/Zume and prior passing cases were not repeated. No removal clearance.
 
 The [December 2 targeted follow-up](docs/FOLLOWUP.md) uses the prior beta.1 candidate
 and closes active-combat F5, adding front/both-shoulder animation captures. Exact
