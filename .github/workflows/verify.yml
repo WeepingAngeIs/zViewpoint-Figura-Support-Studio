@@ -1,5 +1,5 @@
 name: Free hosted Viewpoint Studio verification
-run-name: Exact beta.2 Better Combat and F5
+run-name: Exact beta.2 SSR constrained-space fallback off versus on
 on:
   push:
     branches: [codex/viewpoint-studio-1.21.1]
@@ -26,8 +26,8 @@ jobs:
           run-id: 46941183918
           github-token: ${{ github.token }}
           path: build/reused-beta2
-      - name: Verify unchanged product, fixture and approved inputs
-        run: python3 scripts/hosted_beta2_combat.py prepare
+      - name: Verify unchanged product and approved inputs
+        run: python3 scripts/hosted_beta2_ssr_fallback.py prepare
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -44,15 +44,17 @@ jobs:
           sudo apt-get install -y -qq xvfb xauth xdotool libgl1-mesa-dri libglx-mesa0
       - name: Exact approved Figura and Better Combat integration fixture
         run: python3 scripts/prepare_integrations.py
-      - name: Only the existing active-combat and physical F5 gameplay case
+      - name: Exact retained SSR and required Camera Fixes pair
+        run: python3 scripts/hosted_beta2_ssr_fallback.py inputs
+      - name: One ordinary wall view with native fallback off and on
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           ALSOFT_DRIVERS: 'null'
-        run: python3 scripts/hosted_beta2_combat.py run
+        run: python3 scripts/hosted_beta2_ssr_fallback.py run
       - name: Preserve original captures and exact candidate provenance
         if: always()
         env:
-          STUDIO_BETA2_COMBAT: 'true'
+          STUDIO_BETA2_SSR_FALLBACK: 'true'
         run: python3 scripts/collect_evidence.py
       - name: One named evidence artifact
         if: always()

@@ -1,0 +1,16 @@
+{
+  "purpose": "One authorized off/on constrained-space fallback comparison in the existing exact SSR wall fixture",
+  "candidateTestedCommit": "88218c9ef527a87c6263a789da7e4130d3f34930",
+  "fixtureReferenceCommit": "415cbe9dd7f8b2fa8b2b027e1293d91ba09cec9e",
+  "priorGreenRun": 46941183918,
+  "priorArtifactId": 15638463005,
+  "filename": "Viewpoint-Figura-Support-Studio-1.21.1-neoforge-0.1.0-beta.2.jar",
+  "bytes": 84146,
+  "sha256": "c66ac44f1209ea4041a9f36c906fad16807d94673f91984098644b63f9bbd4f5",
+  "avatarSha256": "942033ac82cf7d3a8606f332a5baf2a4a93b00ebcfda618aebbc90440c543271",
+  "scenarios": ["beta2-ssr-fallback-off", "beta2-ssr-fallback-on"],
+  "cameraFixture": "ssr",
+  "expectedScenes": ["open", "wall"],
+  "onlyConfigurationDelta": "perspective.temporary_first_person_in_constrained_spaces.enabled: false -> true",
+  "excluded": ["combined camera stack", "Zume", "Studio-absent pairs", "combat/F5 matrix", "UI matrix", "server cap", "reconnect", "new companion"]
+}

@@ -58,6 +58,9 @@ public final class FollowupClient {
     private static Vec3 quietCamera;
     private static double ownerDistance;
     private static double renderedVerticalFov;
+    private static boolean ssrFallbackCase, observeFallback, unsafeFrameSaved, temporaryFrameSaved;
+    private static String fallbackPhase;
+    private static final List<Map<String, Object>> FALLBACK_FRAMES = new ArrayList<>();
 
     private static Minecraft mc() { return Minecraft.getInstance(); }
     private static Path output() { return mc().gameDirectory.toPath().resolve("evidence"); }
@@ -91,6 +94,9 @@ public final class FollowupClient {
 
     @SubscribeEvent public static void rendered(RenderFrameEvent.Post event) {
         frames++;
+        if (initialized && !finished && observeFallback) {
+            try { observeFallbackFrame(); } catch (Throwable error) { fail(error); }
+        }
         if (!initialized || finished || captureName == null || frames < captureAfter) return;
         try {
             if (!captureCondition.getAsBoolean()) return;
@@ -120,6 +126,8 @@ public final class FollowupClient {
         PackagedArtifact.hostedOnly();
         studio = ModList.get().isLoaded("viewpointstudio");
         cameraSet = System.getProperty("viewpointstudio.smoke.cameraFixture", "none");
+        String scenario = System.getProperty("viewpointstudio.smoke.scenario", "");
+        ssrFallbackCase = scenario.equals("beta2-ssr-fallback-off") || scenario.equals("beta2-ssr-fallback-on");
         ssr = ModList.get().isLoaded("shouldersurfing"); zume = ModList.get().isLoaded("zume");
         require(studio != Boolean.getBoolean("viewpointstudio.smoke.withoutStudio"), "Unexpected Studio presence");
         REPORT.put("loadedArtifact", studio ? PackagedArtifact.verify() : Map.of("verified", true, "absenceByDesign", true,
@@ -135,6 +143,11 @@ public final class FollowupClient {
         REPORT.put("inputMethod", "Real XTEST key/mouse input in a disposable hosted X11 Minecraft window. Scene commands and explicit test settings are disclosed fixture setup.");
         REPORT.put("scope", "Targeted follow-up using the unchanged authorized Jackalope Purple archive, exact installed integrations and original camera-only settings from the supplied 1.0.15 export. Not a complete pack or current physical client.");
         REPORT.put("checks", CHECKS); REPORT.put("screenshots", CAPTURES);
+        if (ssrFallbackCase) {
+            require(studio && cameraSet.equals("ssr"), "Fallback comparison requires the exact SSR pair and packaged Studio");
+            REPORT.put("scope", "One existing wall-adjacent SSR/Camera Fixes view with constrained-space fallback off/on in separate disposable copies. Native F5 selects the owner view; native D then W leaves the space. Completion is distinct from strict clearance acceptance. No other camera or combat matrix is repeated.");
+            REPORT.put("fallbackFrames", FALLBACK_FRAMES);
+        }
         require("0.1.6+1.21.1".equals(PackagedArtifact.integrations().get("figura"))
                 && "2.4.0+1.21.1".equals(PackagedArtifact.integrations().get("bettercombat")), "Exact Figura/Better Combat integrations absent");
         require(ssr == (cameraSet.equals("ssr") || cameraSet.equals("combined")), "Incorrect SSR fixture");
@@ -177,13 +190,121 @@ public final class FollowupClient {
             capture("00-native-wardrobe.png", "Actual Figura Wardrobe selection of the unchanged authorized avatar");
         });
         waitStep("leave native Wardrobe", 8, RealAvatarFixture::closeWardrobe);
-        if (cameraSet.equals("none")) combatTransitions(); else coexistence();
+        if (ssrFallbackCase) fallbackComparison();
+        else if (cameraSet.equals("none")) combatTransitions(); else coexistence();
         waitStep("record final original avatar health", 25, () -> {
             REPORT.put("avatarFixtureFinal", RealAvatarFixture.describe());
             check("original-lua-health", "The original avatar retained all scripts and animations without a Figura script error.");
         });
         waitStep("complete disposable server", 8, () -> { disconnectExpected = true; command("finish"); });
         waitStep("complete targeted client", 15, FollowupClient::finish);
+    }
+
+    private static void fallbackComparison() {
+        waitStep("prepare existing wall while still first person", 35, () -> {
+            verifyDeferred();
+            require(mc().options.getCameraType().isFirstPerson(), "Wall setup must precede the native F5 input");
+            Map<String, Object> settings = ssrFallbackSettings();
+            boolean expected = System.getProperty("viewpointstudio.smoke.scenario").endsWith("-on");
+            require(Boolean.valueOf(expected).equals(settings.get("enabled")), "Native SSR did not load the requested fallback setting");
+            require(((Number) settings.get("thresholdX")).doubleValue() == .1, "Approved native threshold changed");
+            REPORT.put("nativeFallbackSettings", settings);
+            command("scene wall");
+        });
+        waitStep("capture stationary wall setup", 50, () -> {
+            require(mc().screen == null && mc().options.getCameraType().isFirstPerson(), "Expected ordinary first-person wall setup");
+            capture("01-wall-first-reference.png", "Existing wall fixture before native F5, matching player pose in the off/on copies");
+        });
+        waitStep("select native shoulder view beside wall", 8, () -> {
+            fallbackPhase = "select-view-at-wall"; observeFallback = true;
+            PhysicalInput.key("F5");
+        });
+        waitStep("capture settled native fallback behavior", 140, () -> {
+            verifyDeferred();
+            REPORT.put("settledWallObservation", fallbackState());
+            capture("02-wall-settled.png", "Settled native owner view at the same wall; strict clearance is reported separately from driver completion");
+        });
+        waitStep("sidestep target block through native input", 8, () -> {
+            fallbackPhase = "leave-wall-native-input";
+            // The existing scene contains a gold target at x=0,z=3. Sidestep it
+            // without changing the scene, teleporting, or rotating the camera.
+            PhysicalInput.down("d");
+        });
+        add("release sidestep after walking clear of target lane", () -> settled(3)
+                && Math.abs(mc().player.getX() - .5) >= 1.6, () -> PhysicalInput.up("d"));
+        waitStep("walk forward out of constrained space", 8, () -> PhysicalInput.down("w"));
+        add("release forward input in open space", () -> settled(3) && mc().player.getZ() >= 6.5,
+                () -> PhysicalInput.up("w"));
+        waitStep("capture selected view after native exit", 140, () -> {
+            verifyDeferred();
+            REPORT.put("afterExitObservation", fallbackState());
+            capture("03-after-native-exit.png", "Original selected view after native sidestep and forward movement; no F5 or direct camera setter used to return");
+        });
+        waitStep("complete fallback observations", 8, () -> {
+            observeFallback = false;
+            require(!mc().options.keyUp.isDown() && !mc().options.keyRight.isDown(), "Native movement input was not released");
+            require(!FALLBACK_FRAMES.isEmpty(), "No actual rendered clearance samples recorded");
+            check("fallback-observations-complete", "Both steady observations and every observed transition frame are retained; this check does not mark an unsafe wall view safe.");
+        });
+    }
+
+    private static Map<String, Object> ssrFallbackSettings() {
+        try {
+            Object config = Class.forName("com.github.exopandora.shouldersurfing.config.Config").getField("CLIENT").get(null);
+            Object perspective = config.getClass().getMethod("getPerspectiveConfig").invoke(config);
+            Map<String, Object> result = new LinkedHashMap<>();
+            String[][] methods = {{"enabled", "isTemporaryFirstPersonInConstrainedSpacesEnabled"},
+                    {"thresholdX", "getTemporaryFirstPersonOffsetXThreshold"}, {"thresholdY", "getTemporaryFirstPersonOffsetYThreshold"},
+                    {"thresholdZ", "getTemporaryFirstPersonOffsetZThreshold"}, {"minimumTime", "getTemporaryFirstPersonInConstrainedSpacesMinimumTime"},
+                    {"additionalTime", "getTemporaryFirstPersonInConstrainedSpacesAdditionalTime"}, {"cooldownTime", "getTemporaryFirstPersonInConstrainedSpacesCooldownTime"}};
+            for (String[] method : methods) result.put(method[0], perspective.getClass().getMethod(method[1]).invoke(perspective));
+            return result;
+        } catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot read the exact SSR fallback settings", error); }
+    }
+
+    private static boolean temporaryFirstPerson() {
+        try {
+            Class<?> api = Class.forName("com.github.exopandora.shouldersurfing.api.client.IShoulderSurfing");
+            return (boolean) api.getMethod("isTemporaryFirstPerson").invoke(api.getMethod("getInstance").invoke(null));
+        } catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot read native temporary-first-person state", error); }
+    }
+
+    private static Map<String, Object> fallbackState() {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("frame", frames); result.put("gameTime", mc().level.getGameTime()); result.put("phase", fallbackPhase);
+        result.put("screen", mc().screen == null ? "in-game" : mc().screen.getClass().getName());
+        result.put("camera", vector(camera())); result.put("eye", vector(mc().player.getEyePosition()));
+        result.put("cameraYaw", mc().gameRenderer.getMainCamera().getYRot()); result.put("cameraPitch", mc().gameRenderer.getMainCamera().getXRot());
+        result.put("playerPosition", vector(mc().player.position())); result.put("distance", distance());
+        result.put("nativePerspective", nativePerspective()); result.put("cameraType", mc().options.getCameraType().name());
+        result.put("temporaryFirstPerson", temporaryFirstPerson()); result.put("nativeSsrCamera", ssrCameraState());
+        result.put("cameraCollision", collisionState()); result.put("studioActive", ClientRuntime.isActive());
+        result.put("forwardBindingDown", mc().options.keyUp.isDown()); result.put("rightBindingDown", mc().options.keyRight.isDown());
+        return result;
+    }
+
+    private static void observeFallbackFrame() throws Exception {
+        require(mc().screen == null && mc().player != null && mc().level != null, "Fallback observations require an unobscured in-game frame");
+        Map<String, Object> sample = fallbackState(); FALLBACK_FRAMES.add(sample);
+        @SuppressWarnings("unchecked") Map<String, Object> collision = (Map<String, Object>) sample.get("cameraCollision");
+        if (!unsafeFrameSaved && (!Boolean.TRUE.equals(collision.get("lineClear")) || !Boolean.TRUE.equals(collision.get("volumeClear")))) {
+            saveFallbackFrame("transition-first-unsafe.png", "First observed frame failing the unchanged strict line/0.075-block-volume clearance; diagnostic, not a pass");
+            unsafeFrameSaved = true;
+        }
+        if (!temporaryFrameSaved && Boolean.TRUE.equals(sample.get("temporaryFirstPerson"))) {
+            saveFallbackFrame("transition-first-temporary.png", "First observed native temporary-first-person fallback frame");
+            temporaryFrameSaved = true;
+        }
+    }
+
+    private static void saveFallbackFrame(String name, String scope) throws Exception {
+        Path file = output().resolve("screenshots").resolve(name); Files.createDirectories(file.getParent());
+        try (NativeImage pixels = Screenshot.takeScreenshot(mc().getMainRenderTarget())) { pixels.writeToFile(file); }
+        Map<String, Object> capture = state();
+        capture.put("filename", "screenshots/" + name); capture.put("scenario", scope); capture.put("sha256", sha256(file));
+        capture.put("capturedUtc", Instant.now().toString()); capture.put("frame", frames);
+        capture.put("width", mc().getWindow().getWidth()); capture.put("height", mc().getWindow().getHeight());
+        CAPTURES.add(capture);
     }
 
     private static void combatTransitions() {
@@ -393,6 +514,7 @@ public final class FollowupClient {
         s.put("studioMode", studio ? ClientRuntime.mode().name() : null);
         s.put("cameraType", mc().options.getCameraType().name());
         s.put("zumeActive", zume && zumeActive());
+        if (ssrFallbackCase) s.put("temporaryFirstPerson", temporaryFirstPerson());
         if (ssr) s.put("nativeSsrCamera", ssrCameraState());
         if (mc().player != null) {
             s.put("camera", vector(camera())); s.put("eye", vector(mc().player.getEyePosition()));
@@ -494,7 +616,8 @@ public final class FollowupClient {
     private static void fail(Throwable error) {
         if (finished) return; finished = true; captureName = null;
         try { REPORT.put("failureState", state()); } catch (Throwable ignored) { }
-        try { PhysicalInput.mouseUp(); PhysicalInput.up("j"); PhysicalInput.up("k"); PhysicalInput.up("u"); PhysicalInput.up("F8"); PhysicalInput.up("F7"); } catch (Throwable ignored) { }
+        try { PhysicalInput.mouseUp(); PhysicalInput.up("j"); PhysicalInput.up("k"); PhysicalInput.up("u"); PhysicalInput.up("F8"); PhysicalInput.up("F7");
+            if (ssrFallbackCase) { PhysicalInput.up("w"); PhysicalInput.up("d"); } } catch (Throwable ignored) { }
         error.printStackTrace(); try { write("FAIL", error.toString()); } catch (Exception ignored) { }
         mc().stop();
     }

@@ -142,6 +142,23 @@ def main():
             'Prior beta.1 cap/reconnect results retain their original binary identity. The unchanged server driver uses generic follow-up wording; this run does not establish beta.2 cap or reconnect behavior.',
             'Each PNG is an unchanged client framebuffer capture tied to this test commit/run and exact beta.2 JAR. Dedicated-server completion has logs/reports only.',
         ]
+    if os.environ.get('STUDIO_BETA2_SSR_FALLBACK') == 'true':
+        report['scope'] = ('One exact beta.2 SSR 5.2.0 plus required Camera Fixes 2.1.1 wall comparison, with the documented constrained-space '
+                           'first-person fallback off/on in two fresh copies of the existing approved disposable fixture. Only that config flag differs at launch. '
+                           'The original candidate is reused without rebuilding; native F5 selects the owner view, then native D/W movement leaves the wall. '
+                           'Rendered transition clearance and automatic view restoration are recorded. Standard free GitHub-hosted Actions only.')
+        report['reusedCandidate'] = load(ROOT / 'ci/beta2-ssr-fallback.json')
+        report['fallbackScope'] = load(OUTPUT / 'beta2-ssr-fallback-scope.json')
+        report['fallbackResult'] = load(OUTPUT / 'beta2-ssr-fallback-result.json')
+        report['limitations'] = [
+            'Client/server completion indicates successful observation, not that every view is safe. The off control retains its actual FAIL clearance; fallbackResult separately reports enabled safety, unsafe transition frames and return to the selected view.',
+            'A fallback changes the constrained view to first person. Even a passing fallback case would not repair native third-person collision or establish combined-stack/Zume clearance.',
+            'Only the existing generated solid wall, exact SSR pair and unchanged authorized Jackalope are used. Not full Unyielding parity, current physical settings, all wall shapes, shaders, weapons, poses or a second observer.',
+            'The beta.1 native-owner paired failures retain their original identity and failed status. The prior beta.2 UI and Better Combat/F5 passes are reused without rerunning those matrices.',
+            'Exact companion 1766517/9807756 remains an independent unavailable input. No substitute, new companion, camera removal, live/TEST/PC change, merge or release is performed.',
+            'The server has no Studio by design and one actual join. Its unchanged generic follow-up text about earlier reconnect evidence is historical; this run does not test cap or reconnect.',
+            'Every PNG is an original framebuffer capture tied to this run/commit and exact JAR; headless server completion has reports/logs only. Scene setup is disclosed; exiting the wall uses native movement, not teleportation.',
+        ]
     (OUTPUT / 'provenance.json').write_text(json.dumps(report, indent=2) + '\n')
     lines = ['# Viewpoint Studio hosted evidence', '', f'- Run: {run}', f'- Commit: `{report["commit"]}`', '',
              report['scope'], '', '## Exact packaged JAR', '', '| File | Bytes | SHA-256 |', '|---|---:|---|']
