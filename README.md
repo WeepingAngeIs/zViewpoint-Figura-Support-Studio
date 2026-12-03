@@ -39,7 +39,7 @@ The server sends only to clients advertising Studio's optional channel. The limi
 
 ## Verification and pack scope
 
-**Current candidate: beta.2, UI scope passed.**
+**Current candidate: beta.2, UI and standalone Better Combat/F5 scopes passed.**
 [Hosted run 46941183918](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/46941183918)
 tested commit `88218c9ef527a87c6263a789da7e4130d3f34930` with exact retained
 Figura/Better Combat, all three retained camera JARs and the original Jackalope.
@@ -49,6 +49,18 @@ The UI-only client/server case passed native input at 1280x800/GUI 2 and
 All 32 non-UI classes are byte-identical to beta.1. Read the
 [exact candidate, artifact and limits](docs/UI_VISIBILITY.md). Existing camera
 failures remain open; their unchanged cases were not rerun.
+
+The exact same beta.2 JAR subsequently passed the single standalone
+Better Combat/F5 case in
+[run 47031440934](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/47031440934),
+test commit `fb9db6aaa94da95c845ffc0b5ee7e487e9768e53`. Four native F5 inputs
+preserved the same active attack object across each transition, with 17 new
+original captures covering front/both-shoulder animation phases and clear
+returned first person. The original Jackalope retained nine scripts and 36
+animations; first-person filtering did not increase during third-person
+combat. Production, exact dependencies and the existing gameplay driver stayed
+unchanged. See [the exact result, artifact and limits](docs/BETA2_COMBAT_F5.md).
+This isolated case does not repeat or resolve other camera-owner checks.
 
 The [December 2 targeted follow-up](docs/FOLLOWUP.md) uses the prior beta.1 candidate
 and closes active-combat F5, adding front/both-shoulder animation captures. Exact

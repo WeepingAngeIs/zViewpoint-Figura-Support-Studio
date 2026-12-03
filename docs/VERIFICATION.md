@@ -11,8 +11,21 @@ It changes only Viewpoint-owned screen presentation. Native input at normal and
 compact sizes passed with 23 original captures and unchanged exact integrations;
 all 32 non-UI classes match beta.1 byte for byte. The
 [UI report](UI_VISIBILITY.md) records the exact candidate, original images and
-limits. Unchanged collision/combat matrices were skipped. The retained results
-below continue to identify beta.1; they are not new beta.2 runtime results.
+limits. That UI run skipped the unchanged collision/combat matrices.
+
+**The unchanged beta.2 JAR also passed the standalone Better Combat/F5 case**
+in [run 47031440934](https://github.com/WeepingAngeIs/zViewpoint-Figura-Support-Studio/actions/runs/47031440934),
+test commit `fb9db6aaa94da95c845ffc0b5ee7e487e9768e53`. This single newly covered
+case produced 17 original screenshots, with the same native active attack
+object retained across each of four F5 inputs. Front and both-shoulder phase
+captures, clear returned first person, unchanged third-person filtering count
+and original Lua health passed. The existing approved gameplay driver, source,
+dependencies and Jackalope were unchanged; no production JAR was rebuilt.
+See [the exact beta.2 combat result](BETA2_COMBAT_F5.md). Other camera owners,
+their collision cases, UI, cap and reconnect matrices were not rerun.
+
+The retained results below continue to identify beta.1; they are not new beta.2
+runtime results.
 
 ## Retained beta.1 baseline and follow-up
 
