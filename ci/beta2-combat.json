@@ -1,0 +1,17 @@
+{
+  "purpose": "Close only the exact beta.2 Better Combat/F5 gameplay evidence gap with the existing approved active-combat fixture",
+  "candidateTestedCommit": "88218c9ef527a87c6263a789da7e4130d3f34930",
+  "fixtureReferenceCommit": "d03d5d7c166ab445e8db5aeb37ca49cc4a32003c",
+  "priorGreenRun": 46941183918,
+  "priorArtifactName": "Viewpoint-Studio-evidence-46941183918-88218c9ef527a87c6263a789da7e4130d3f34930",
+  "priorArtifactId": 15638463005,
+  "filename": "Viewpoint-Figura-Support-Studio-1.21.1-neoforge-0.1.0-beta.2.jar",
+  "bytes": 84146,
+  "sha256": "c66ac44f1209ea4041a9f36c906fad16807d94673f91984098644b63f9bbd4f5",
+  "avatarSha256": "942033ac82cf7d3a8606f332a5baf2a4a93b00ebcfda618aebbc90440c543271",
+  "scenario": "beta2-jackalope-active-f5",
+  "cameraFixture": "none",
+  "expectedScenes": ["open", "combat"],
+  "expectedOriginalCaptures": 17,
+  "excluded": ["native-owner collision cases", "camera-owner paired controls", "UI matrix", "baseline matrix", "server cap", "reconnect", "new or replacement companion"]
+}

@@ -118,6 +118,30 @@ def main():
             'Same-frame side-margin checks establish unchanged world pixels outside the panel; original captures still require human readability review.',
             'Old combat, cap, reset and reconnect evidence remains attached to its original beta.1 candidate; it is not a new runtime result for beta.2.',
         ]
+    if os.environ.get('STUDIO_BETA2_COMBAT') == 'true':
+        plan = load(ROOT / 'ci/beta2-combat.json')
+        report['scope'] = ('Fresh exact beta.2 Better Combat/F5 gameplay evidence using the original unchanged packaged JAR from run 46941183918. '
+                           'Only the existing approved Jackalope active-combat case is run through native player connection, Wardrobe, held attack, '
+                           'physical F5 and shoulder-swap inputs. The six exact integrations remain unchanged. The product JAR is reused, not rebuilt. '
+                           'This is the standalone Studio-owned camera fixture; no native-owner controls or collision cases, UI matrix, baseline, cap or reconnect rerun. '
+                           'Standard free GitHub-hosted Ubuntu runner only.')
+        report['reusedCandidate'] = plan
+        report['beta2CombatScope'] = load(OUTPUT / 'beta2-combat-scope.json')
+        report['beta2CombatResult'] = load(OUTPUT / 'beta2-combat-result.json')
+        report['priorEvidence'] = {
+            'exactBeta2UiRun': 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/46941183918',
+            'historicalBeta1CombatRun': 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/46845481311',
+            'policy': 'Prior UI, baseline and camera-owner evidence retains its source binary and run identity. Only this new single combat scenario supplies fresh beta.2 combat evidence.'}
+        report['limitations'] = [
+            'This is the existing approved standalone Studio camera and exact Better Combat/Figura integration subset, not complete Unyielding pack parity or a fresh physical-client inventory.',
+            'Retained camera mods are not modified or cleared for removal. Their native-owner strict-clearance failure remains open and is not rerun.',
+            'Exact unavailable companion 1766517/9807756 remains a separate input/parity blocker. No neighboring version or new companion is introduced.',
+            'Native player inputs use the approved hosted XTEST path. Generated scenes, assigned test keys and the previously verified local avatar head rule are disclosed fixture setup.',
+            'The same active animation identity is asserted across each individual F5 input. Different transitions and phase frames can occur during successive attacks; later held inputs may be air swings after the target dies.',
+            'First-person filtering scope and original avatar health are observed. Original images still require visual review; no all-weapons/all-poses or second remote avatar-observer claim is made.',
+            'Prior beta.1 cap/reconnect results retain their original binary identity. The unchanged server driver uses generic follow-up wording; this run does not establish beta.2 cap or reconnect behavior.',
+            'Each PNG is an unchanged client framebuffer capture tied to this test commit/run and exact beta.2 JAR. Dedicated-server completion has logs/reports only.',
+        ]
     (OUTPUT / 'provenance.json').write_text(json.dumps(report, indent=2) + '\n')
     lines = ['# Viewpoint Studio hosted evidence', '', f'- Run: {run}', f'- Commit: `{report["commit"]}`', '',
              report['scope'], '', '## Exact packaged JAR', '', '| File | Bytes | SHA-256 |', '|---|---:|---|']
